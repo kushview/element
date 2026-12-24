@@ -87,4 +87,40 @@ BOOST_AUTO_TEST_CASE (CaptureCreatesLiveMapping)
     BOOST_REQUIRE_CLOSE (param->getValue(), 1.0f, 0.01f);
 }
 
+BOOST_AUTO_TEST_CASE (SameControllerOnTwoChannels)
+{
+    Context context;
+    auto session = context.session();
+
+    ProcessorPtr first = new ParamTestNode (1);
+    ProcessorPtr second = new ParamTestNode (1);
+    const Uuid nodeIds[] = { addLiveNode (session, first), addLiveNode (session, second) };
+    auto firstParam = first->getParameters()[0];
+    auto secondParam = second->getParameters()[0];
+
+    MappingEngine engine;
+    int learning = 0;
+    engine.mappingCapturedSignal().connect ([&] {
+        session->addMidiMapping (MidiMapping::fromCapture (
+            engine.getCapturedDevice(), engine.getCapturedMessage(), "parameter", nodeIds[learning], 0));
+        engine.rebuildBindings (session);
+    });
+
+    // Learn the same CC on channel 2 for the first node and 3 for the second.
+    for (learning = 0; learning < 2; ++learning) {
+        engine.captureMapping (true);
+        engine.process ("controller-1", MidiMessage::controllerEvent (learning + 2, 7, 0));
+    }
+    BOOST_REQUIRE_EQUAL (session->getNumMidiMappings(), 2);
+
+    engine.process ("controller-1", MidiMessage::controllerEvent (2, 7, 127));
+    BOOST_REQUIRE_CLOSE (firstParam->getValue(), 1.0f, 0.01f);
+    BOOST_REQUIRE_SMALL (secondParam->getValue(), 0.01f);
+
+    engine.process ("controller-1", MidiMessage::controllerEvent (2, 7, 0));
+    engine.process ("controller-1", MidiMessage::controllerEvent (3, 7, 127));
+    BOOST_REQUIRE_SMALL (firstParam->getValue(), 0.01f);
+    BOOST_REQUIRE_CLOSE (secondParam->getValue(), 1.0f, 0.01f);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
