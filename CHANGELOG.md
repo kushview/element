@@ -31,7 +31,6 @@
 - Blocks embedded in the graph return to their embedded state when the plugin window is closed.
 - MIDI Monitor note names displayed two octaves too high.
 - MIDI Monitor logged Start/Stop/Continue messages twice.
-- The graph editor showed blocks for nodes added to a nested graph (#1277).
 - CLAP: plugin UIs displaying incorrectly on Linux.
 - Windows: the file watcher spun at 100% CPU and could prevent a clean shutdown when unhandled file change notifications were delivered (e.g. by OneDrive).
 - A Lua error inside a Script node's `process` function terminated the application with no crash report. Errors now disable that script and are reported instead.
