@@ -424,6 +424,9 @@ void GraphEditorComponent::setNode (const Node& n)
         return;
     }
 
+    // node ids are only unique within a graph
+    selectedNodes.deselectAll();
+
     graph = ng;
     data.removeListener (this);
     data = graph.data();
