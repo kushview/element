@@ -4,6 +4,7 @@
 #include <boost/test/unit_test.hpp>
 
 #include <element/context.hpp>
+#include <element/datapath.hpp>
 #include <element/plugins.hpp>
 #include <element/settings.hpp>
 
@@ -25,9 +26,85 @@ static bool unverifiedContains (PluginManager& manager, const juce::String& path
     return false;
 }
 
+/** Puts the plugin list of the user back when the test ends. */
+struct PluginListFixture
+{
+    PluginListFixture()
+        : file (DataPath::applicationDataDir().getChildFile ("plugins.xml")),
+          existed (file.existsAsFile()),
+          original (file.loadFileAsString())
+    {
+        file.getParentDirectory().createDirectory();
+        file.replaceWithText ("<KNOWNPLUGINS/>");
+    }
+
+    ~PluginListFixture()
+    {
+        if (existed)
+            file.replaceWithText (original, false, false);
+        else
+            file.deleteFile();
+    }
+
+    static juce::PluginDescription plugin (const juce::String& name)
+    {
+        juce::PluginDescription desc;
+        desc.pluginFormatName = "VST3";
+        desc.name = name;
+        desc.fileOrIdentifier = "/tmp/" + name + ".vst3";
+        return desc;
+    }
+
+    bool isSaved (const juce::String& name) const
+    {
+        juce::KnownPluginList list;
+        if (auto xml = juce::XmlDocument::parse (file))
+            list.recreateFromXml (*xml);
+        return list.getTypeForFile (plugin (name).fileOrIdentifier) != nullptr;
+    }
+
+    const juce::File file;
+    Settings settings;
+
+private:
+    const bool existed;
+    const juce::String original;
+};
+
 } // namespace
 
 BOOST_AUTO_TEST_SUITE (PluginManagerTests)
+
+BOOST_FIXTURE_TEST_CASE (UnchangedListKeepsPluginsOfOtherInstance, PluginListFixture)
+{
+    PluginManager first, second;
+    first.restoreUserPlugins (settings);
+    second.restoreUserPlugins (settings);
+
+    first.getKnownPlugins().addType (plugin ("Scanned"));
+    first.saveUserPlugins (settings);
+    BOOST_REQUIRE (isSaved ("Scanned"));
+
+    second.scanInternalPlugins();
+    second.saveUserPlugins (settings);
+    BOOST_CHECK (isSaved ("Scanned"));
+
+    second.getKnownPlugins().addType (plugin ("Changed"));
+    second.saveUserPlugins (settings);
+    BOOST_CHECK (isSaved ("Changed"));
+}
+
+BOOST_FIXTURE_TEST_CASE (ListIsSavedWhenScanFinishes, PluginListFixture)
+{
+    PluginManager manager;
+    manager.restoreUserPlugins (settings);
+    manager.getKnownPlugins().addType (plugin ("Scanned"));
+    BOOST_REQUIRE (! isSaved ("Scanned"));
+
+    manager.scanAudioPlugins ({ "None" });
+    BOOST_REQUIRE (manager.getBackgroundAudioPluginScanner()->waitForScanToFinish (5000));
+    BOOST_CHECK (isSaved ("Scanned"));
+}
 
 BOOST_AUTO_TEST_CASE (SupportedFormats)
 {

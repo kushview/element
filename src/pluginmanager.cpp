@@ -1062,6 +1062,25 @@ public:
         xml.writeTo (file);
     }
 
+    /** Writes the known plugins, unless they are the same as when last loaded or
+        saved. Another copy of Element may have changed the file since then.
+     */
+    void saveKnownPlugins()
+    {
+        const auto file = detail::pluginsXmlFile();
+        const auto xml = knownPluginsXml();
+        if (file.existsAsFile() && xml == savedPluginsXml)
+            return;
+        if (file.create().wasOk() && file.replaceWithText (xml))
+            savedPluginsXml = xml;
+    }
+
+    String knownPluginsXml() const
+    {
+        const auto xml = allPlugins.createXml();
+        return xml != nullptr ? xml->toString() : String();
+    }
+
     void getUnverifiedPlugins (const String& format, OwnedArray<PluginDescription>& plugs)
     {
         unverified.getPlugins (plugs, format, allPlugins);
@@ -1072,6 +1091,7 @@ private:
     PluginManager& owner;
     AudioPluginFormatManager formats;
     KnownPluginList allPlugins;
+    String savedPluginsXml;
     StringArray hiddenPlugins, favoritePlugins;
     File deadAudioPlugins;
     UnverifiedPlugins unverified;
@@ -1358,8 +1378,7 @@ const File& PluginManager::getDeadAudioPluginsFile() const { return priv->deadAu
 void PluginManager::saveUserPlugins (ApplicationProperties& settings)
 {
     setPropertiesFile (settings.getUserSettings());
-    if (auto elm = priv->allPlugins.createXml())
-        elm->writeTo (detail::pluginsXmlFile());
+    priv->saveKnownPlugins();
 }
 
 void PluginManager::restoreUserPlugins (ApplicationProperties& settings)
@@ -1376,7 +1395,10 @@ void PluginManager::restoreUserPlugins (ApplicationProperties& settings)
     }
 
     if (auto xml = XmlDocument::parse (detail::pluginsXmlFile()))
+    {
         restoreUserPlugins (*xml);
+        priv->savedPluginsXml = priv->knownPluginsXml();
+    }
     settings.saveIfNeeded();
 }
 
@@ -1455,6 +1477,7 @@ void PluginManager::scanFinished()
     // this file is deprecated and should just be removed.
     if (PluginScanner::getWorkerPluginListFile().existsAsFile())
         PluginScanner::getWorkerPluginListFile().deleteFile();
+    priv->saveKnownPlugins();
     sendChangeMessage();
 }
 
