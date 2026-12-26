@@ -277,30 +277,11 @@ public:
         lastExportedGraph = DataPath::defaultGraphDir();
     }
 
-    void restoreRecents()
-    {
-        const auto recentList = DataPath::applicationDataDir().getChildFile ("recents.txt");
-        if (recentList.existsAsFile())
-        {
-            FileInputStream stream (recentList);
-            recents.restoreFromString (stream.readEntireStreamAsString());
-        }
-    }
-
-    void saveRecents()
-    {
-        const auto recentList = DataPath::applicationDataDir().getChildFile ("recents.txt");
-        if (! recentList.existsAsFile())
-            recentList.create();
-        if (recentList.exists())
-            recentList.replaceWithText (recents.toString(), false, false);
-    }
-
 private:
     friend class GuiService;
     [[maybe_unused]] GuiService& gui;
     Commands commands;
-    juce::RecentlyOpenedFilesList recents;
+    RecentFiles recents;
     juce::UndoManager undo;
     juce::File lastSavedFile;
     juce::File lastExportedGraph;
@@ -382,7 +363,7 @@ void GuiService::activate()
 {
     SystemTray::init (*this);
     context().devices().addChangeListener (this);
-    impl->restoreRecents();
+    impl->recents.load();
 
     // Apply the saved release channel to the updater on launch.
     applyStoredChannelToUpdater();
@@ -420,8 +401,6 @@ void GuiService::deactivate()
     {
         _content = nullptr;
     }
-
-    impl->saveRecents();
 }
 
 void GuiService::closeAllWindows()
@@ -1271,6 +1250,35 @@ bool GuiService::handleMessage (const AppMessage& msg)
 }
 
 GuiService::RecentFiles& GuiService::recentFiles() { return impl->recents; }
+
+static File recentFilesFile() { return DataPath::applicationDataDir().getChildFile ("recents.txt"); }
+
+void GuiService::RecentFiles::load()
+{
+    const auto file = recentFilesFile();
+    if (file.existsAsFile())
+        restoreFromString (file.loadFileAsString());
+}
+
+void GuiService::RecentFiles::addFile (const File& file)
+{
+    load();
+    RecentlyOpenedFilesList::addFile (file);
+    save();
+}
+
+void GuiService::RecentFiles::clear()
+{
+    RecentlyOpenedFilesList::clear();
+    save();
+}
+
+void GuiService::RecentFiles::save() const
+{
+    const auto file = recentFilesFile();
+    if (file.create().wasOk())
+        file.replaceWithText (toString(), false, false);
+}
 
 void GuiService::shutdown()
 {

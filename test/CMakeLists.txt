@@ -55,6 +55,7 @@ endforeach()
 target_compile_definitions(el_test_hanger PRIVATE EL_TEST_HANG=1)
 target_compile_definitions(test_element PRIVATE
     EL_TEST_BADPLUGINS_DIR="${CMAKE_CURRENT_BINARY_DIR}/badplugins")
+add_test(NAME "RecentFilesTests" COMMAND test_element --run_test=RecentFilesTests)
 
 # Register all test suites with CTest
 add_test(NAME "AtomicValueTests" COMMAND test_element --run_test=AtomicValueTests)
