@@ -1113,9 +1113,18 @@ private:
     void updateOutputSelection()
     {
         if (auto* out = midi.getDefaultMidiOutput())
-            midiOutput.setSelectedId (10 + outputs.indexOf (out->getDeviceInfo()));
+        {
+            midiOutput.setSelectedId (10 + outputs.indexOf (out->getDeviceInfo()), dontSendNotification);
+        }
+        else if (midi.getDefaultMidiOutputID().isEmpty())
+        {
+            midiOutput.setSelectedId (1, dontSendNotification);
+        }
         else
-            midiOutput.setSelectedId (1);
+        {
+            midiOutput.setTextWhenNothingSelected (midi.getDefaultMidiOutputName() + " (unavailable)");
+            midiOutput.setSelectedId (0, dontSendNotification);
+        }
     }
 
     void updateInputSelection()
