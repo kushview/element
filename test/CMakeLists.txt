@@ -97,6 +97,7 @@ add_test(NAME "OversamplerTests" COMMAND test_element --run_test=OversamplerTest
 add_test(NAME "PluginManagerTests" COMMAND test_element --run_test=PluginManagerTests)
 add_test(NAME "PluginMetadataTests" COMMAND test_element --run_test=PluginMetadataTests)
 add_test(NAME "PluginScannerTests" COMMAND test_element --run_test=PluginScannerTests)
+add_test(NAME "BlockClickSelectionTests" COMMAND test_element --run_test=BlockClickSelectionTests)
 add_test(NAME "PortListTests" COMMAND test_element --run_test=PortListTests)
 add_test(NAME "PresetScriptsTest" COMMAND test_element --run_test=PresetScriptsTest)
 add_test(NAME "PortTypeTests" COMMAND test_element --run_test=PortTypeTests)

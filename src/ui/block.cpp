@@ -732,14 +732,16 @@ void BlockComponent::mouseDrag (const MouseEvent& e)
 
 void BlockComponent::mouseUp (const MouseEvent& e)
 {
-    dragging = selectionMouseDownResult = blockDrag = false;
+    const bool wasDragged = std::exchange (dragging, false);
+    const bool wasSelected = std::exchange (selectionMouseDownResult, false);
+    blockDrag = false;
     lastDragDeltaX = lastDragDeltaY = 0;
     if (! isEnabled())
         return;
     auto* panel = getGraphPanel();
 
     if (panel)
-        panel->selectedNodes.addToSelectionOnMouseUp (node.getNodeId(), e.mods, dragging, selectionMouseDownResult);
+        panel->selectedNodes.addToSelectionOnMouseUp (node.getNodeId(), e.mods, wasDragged, wasSelected);
 
     if (e.mouseWasClicked() && e.getNumberOfClicks() == 2)
         makeEditorActive();
