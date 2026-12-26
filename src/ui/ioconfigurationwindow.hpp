@@ -63,6 +63,7 @@ private:
     void update();
     void stabilize();
     void applyButtonClicked();
+    bool changeBusCount (bool isInput, bool adding);
 
     MainWindow* getMainWindow() const;
     GraphEditorComponent* getGraphEditor() const;
