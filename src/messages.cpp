@@ -72,6 +72,8 @@ public:
         node.getRelativePosition (x, y);
         nodeData = node.data().createCopy();
         Node::sanitizeRuntimeProperties (nodeData);
+        if (node.isMissing())
+            nodeData.setProperty (tags::missing, true, nullptr);
     }
 
     bool perform() override

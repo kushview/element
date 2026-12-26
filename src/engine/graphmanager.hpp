@@ -116,6 +116,13 @@ private:
     Processor* createFilter (const PluginDescription* desc, double x = 0.0f, double y = 0.0f, uint32 nodeId = 0);
     Processor* createPlaceholder (const Node& node);
 
+    /** Adds a node whose plugin is missing, with a placeholder in place of it.
+
+        @param node The node to add, which must be marked as missing
+        @return the id of the new node, or EL_INVALID_NODE
+    */
+    uint32 addMissingNode (const Node& node);
+
     void setupNode (const ValueTree& data, ProcessorPtr object);
 
     void processorArcsChanged();

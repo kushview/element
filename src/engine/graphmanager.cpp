@@ -382,6 +382,9 @@ uint32 GraphManager::addNode (const Node& newNode)
         return EL_INVALID_NODE;
     }
 
+    if (newNode.isMissing())
+        return addMissingNode (newNode);
+
     uint32 nodeId = EL_INVALID_NODE;
     const PluginDescription desc (pluginManager.findDescriptionFor (newNode));
     if (auto* node = createFilter (&desc, 0, 0, newNode.hasProperty (tags::id) ? newNode.getNodeId() : 0))
@@ -408,6 +411,23 @@ uint32 GraphManager::addNode (const Node& newNode)
     }
 
     return nodeId;
+}
+
+uint32 GraphManager::addMissingNode (const Node& newNode)
+{
+    ProcessorPtr placeholder = createPlaceholder (newNode);
+    if (placeholder == nullptr)
+        return EL_INVALID_NODE;
+
+    ValueTree data = newNode.data().createCopy();
+    removeCoordinatesProperties (data);
+    removeWindowProperties (data);
+    data.setProperty (tags::id, static_cast<int64> (placeholder->nodeId), nullptr)
+        .setProperty (tags::object, placeholder.get(), nullptr);
+
+    nodes.addChild (data, -1, nullptr);
+    changed();
+    return placeholder->nodeId;
 }
 
 uint32 GraphManager::addNode (const PluginDescription* desc, double rx, double ry, uint32 nodeId)
