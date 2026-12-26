@@ -80,6 +80,7 @@ add_test(NAME "MidiMappingModelTests" COMMAND test_element --run_test=MidiMappin
 add_test(NAME "MappingTargetTests" COMMAND test_element --run_test=MappingTargetTests)
 add_test(NAME "MidiMappingSessionTests" COMMAND test_element --run_test=MidiMappingSessionTests)
 add_test(NAME "MappingEngineTests" COMMAND test_element --run_test=MappingEngineTests)
+add_test(NAME "PluginFileTests" COMMAND test_element --run_test=PluginFileTests)
 add_test(NAME "MappingLearnTests" COMMAND test_element --run_test=MappingLearnTests)
 add_test(NAME "MidiClockTest" COMMAND test_element --run_test=MidiClockTest)
 add_test(NAME "MidiEngineTests" COMMAND test_element --run_test=MidiEngineTests)

@@ -63,6 +63,13 @@ public:
     /** Stores a search path in a properties file for the given format. */
     static void setLastSearchPath (juce::PropertiesFile&, NodeProvider&, const juce::FileSearchPath&);
 
+    /** Returns the file or bundle that contains a plugin.
+
+        @param desc The plugin to look for
+        @return Its file, which does not exist if the format identifies plugins in another way
+    */
+    static juce::File getPluginFile (const juce::PluginDescription& desc);
+
     /** Triggers an asynchronous scan for the given format. */
     void scanFor (juce::AudioPluginFormat&);
 

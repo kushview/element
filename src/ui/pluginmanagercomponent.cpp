@@ -667,13 +667,19 @@ void PluginListComponent::setTableModel (TableListBoxModel* model)
     table.repaint();
 }
 
+File PluginListComponent::getPluginFile (const PluginDescription& desc)
+{
+    // CLAP identifiers are stored as "pluginID:filePath".
+    return File::createFileWithoutCheckingPath (
+        desc.pluginFormatName == "CLAP" ? desc.fileOrIdentifier.fromFirstOccurrenceOf (":", false, false)
+                                        : desc.fileOrIdentifier);
+}
+
 bool PluginListComponent::canShowSelectedFolder() const
 {
     const auto types = list.getTypes();
     if (isPositiveAndBelow (table.getSelectedRow(), types.size()))
-        return File::createFileWithoutCheckingPath (
-                   types.getReference (table.getSelectedRow()).fileOrIdentifier)
-            .exists();
+        return getPluginFile (types.getReference (table.getSelectedRow())).exists();
 
     return false;
 }
@@ -685,7 +691,7 @@ void PluginListComponent::showSelectedFolder()
 
     const auto types = list.getTypes();
     const auto type = types[(table.getSelectedRow())];
-    File (type.fileOrIdentifier).getParentDirectory().startAsProcess();
+    getPluginFile (type).getParentDirectory().startAsProcess();
 }
 
 void PluginListComponent::removeMissingPlugins()
