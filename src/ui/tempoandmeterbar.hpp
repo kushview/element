@@ -120,6 +120,8 @@ public:
             // smooth session to engine tempo
             tempoLabel.engineTempo = (float) tempoLabel.tempoValue.getValue();
             tempoLabel.repaint();
+            if (extButton.getToggleState())
+                startTimer (1000);
         }
         resized();
     }
