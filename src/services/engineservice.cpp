@@ -434,6 +434,7 @@ void EngineService::removeGraph (int index)
     if (auto* holder = graphs->findByEngineIndex (index))
     {
         bool removeIt = false;
+        sibling<GuiService>()->closePluginWindowsFor (toRemove, true);
         if (holder->detach (engine))
         {
             ValueTree sgraphs = session->data().getChildWithName (tags::graphs);
