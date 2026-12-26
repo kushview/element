@@ -285,7 +285,9 @@ void SessionService::saveSession (const bool saveAs, const bool askForFile, cons
 
     if (saveAs)
     {
+        document->setNamesSessionAfterFile (true);
         result = document->saveAsInteractive (true);
+        document->setNamesSessionAfterFile (false);
     }
     else
     {
@@ -308,12 +310,7 @@ void SessionService::saveSession (const bool saveAs, const bool askForFile, cons
             us->setValue (Settings::lastSessionKey, document->getFile().getFullPathName());
 
         if (saveAs)
-        {
             sibling<UI>()->recentFiles().addFile (document->getFile());
-            currentSession->data().setProperty (tags::name,
-                                                document->getFile().getFileNameWithoutExtension(),
-                                                nullptr);
-        }
     }
 }
 

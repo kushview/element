@@ -75,12 +75,18 @@ Result SessionDocument::saveDocument (const File& file)
     if (! session)
         return Result::fail ("Nil session");
 
+    const auto oldName = session->getName();
+    if (namesSessionAfterFile)
+        session->setName (file.getFileNameWithoutExtension());
+
     session->saveGraphState();
     if (auto e = session->createXml())
     {
         Result res (e->writeTo (file)
                         ? Result::ok()
                         : Result::fail ("Error writing session file"));
+        if (res.failed())
+            session->setName (oldName);
         return res;
     }
 
