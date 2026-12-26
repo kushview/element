@@ -116,9 +116,8 @@ public:
 
         graph.setProperty ("velocityCurveMode", i);
 
-        if (auto* obj = graph.getObject())
-            if (auto* proc = dynamic_cast<RootGraph*> (obj->getAudioProcessor()))
-                proc->setVelocityCurveMode ((VelocityCurve::Mode) i);
+        if (auto* root = dynamic_cast<RootGraph*> (graph.getObject()))
+            root->setVelocityCurveMode ((VelocityCurve::Mode) i);
     }
 
 private:
