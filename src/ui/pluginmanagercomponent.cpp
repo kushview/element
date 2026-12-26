@@ -700,7 +700,12 @@ void PluginListComponent::removeMissingPlugins()
         // never remove them here (mirrors the guard in removePluginItem).
         if (type.pluginFormatName == "Element")
             continue;
-        if (! formatManager.doesPluginStillExist (type))
+
+        // Nor does it own provider formats (e.g. CLAP), which store types as "pluginID:filePath".
+        const bool exists = plugins.getProvider (type.pluginFormatName) != nullptr
+                                ? File::createFileWithoutCheckingPath (type.fileOrIdentifier.fromFirstOccurrenceOf (":", false, false)).exists()
+                                : formatManager.doesPluginStillExist (type);
+        if (! exists)
             list.removeType (type);
     }
 }

@@ -75,6 +75,9 @@ public:
     /** Removes the plugins currently selected in the table. */
     void removeSelectedPlugins();
 
+    /** Removes the plugins whose files no longer exist. */
+    void removeMissingPlugins();
+
     /** Sets a custom table model to be used.
      This will take ownership of the model and delete it when no longer needed.
      */
@@ -115,7 +118,6 @@ private:
     void updateList();
     void showSelectedFolder();
     bool canShowSelectedFolder() const;
-    void removeMissingPlugins();
     void removePluginItem (int index);
 
     void resized() override;
