@@ -5,9 +5,17 @@
 #include "fixture/PreparedGraph.h"
 #include "fixture/TestNode.h"
 #include "engine/ionode.hpp"
+#include <element/engine.hpp>
+#include <element/node.hpp>
 #include <element/processor.hpp>
+#include <element/services.hpp>
+#include <element/session.hpp>
+#include "messages.hpp"
+#include "nodes/nodetypes.hpp"
+#include "services/sessionservice.hpp"
 
 using namespace element;
+using namespace juce;
 
 BOOST_AUTO_TEST_SUITE (NodeObjectTests)
 
@@ -82,6 +90,69 @@ BOOST_AUTO_TEST_CASE (PortChannelMapping)
         BOOST_REQUIRE (graph.connectChannels (PortType::Midi, filter->nodeId, ch, midiOut->nodeId, 0));
 
     graph.rebuild();
+}
+
+BOOST_AUTO_TEST_CASE (UndoRemoveKeepsBusesLayout)
+{
+    auto& context = *element::test::context();
+    auto& services = context.services();
+    auto& engine = *services.find<EngineService>();
+    auto session = context.session();
+    if (session->getNumGraphs() == 0)
+        engine.addGraph (Node::createDefaultGraph ("Undo"), true);
+
+    PluginDescription desc;
+    desc.pluginFormatName = EL_NODE_FORMAT_NAME;
+    desc.fileOrIdentifier = EL_NODE_ID_COMPRESSOR;
+    const auto node = engine.addPlugin (desc, true, 0.5f, 0.5f, true);
+    BOOST_REQUIRE (node.isValid());
+    const auto uuid = node.getUuid();
+
+    ProcessorPtr object = node.getObject();
+    auto layout = object->getAudioProcessor()->getBusesLayout();
+    BOOST_REQUIRE_EQUAL (layout.inputBuses.size(), 2);
+    for (auto* buses : { &layout.inputBuses, &layout.outputBuses })
+        for (auto& bus : *buses)
+            bus = AudioChannelSet::mono();
+    engine.changeBusesLayout (node, layout);
+    BOOST_REQUIRE (object->getAudioProcessor()->getBusesLayout() == layout);
+
+    OwnedArray<UndoableAction> actions;
+    RemoveNodeMessage (node).createActions (services, actions);
+    BOOST_REQUIRE_EQUAL (actions.size(), 1);
+    BOOST_REQUIRE (actions[0]->perform());
+    BOOST_REQUIRE (! session->findNodeById (uuid).isValid());
+    BOOST_REQUIRE (actions[0]->undo());
+
+    const auto restored = session->findNodeById (uuid);
+    BOOST_REQUIRE (restored.isValid());
+    ProcessorPtr restoredObject = restored.getObject();
+    BOOST_CHECK (restoredObject->getAudioProcessor()->getBusesLayout() == layout);
+
+    engine.removeNode (restored);
+    services.find<SessionService>()->resetChanges (true);
+}
+
+BOOST_AUTO_TEST_CASE (LoadedNodesHaveVersion)
+{
+    auto& context = *element::test::context();
+    auto& engine = *context.services().find<EngineService>();
+    auto session = context.session();
+
+    // Sessions may have nodes that were saved without a version
+    const auto graph = Node::createDefaultGraph ("Unversioned");
+    for (int i = 0; i < graph.getNumNodes(); ++i)
+        graph.getNode (i).data().removeProperty (tags::version, nullptr);
+    engine.addGraph (graph, true);
+
+    const auto loaded = session->getGraph (session->getNumGraphs() - 1);
+    BOOST_REQUIRE_EQUAL (loaded.getName().toStdString(), "Unversioned");
+    BOOST_REQUIRE_GT (loaded.getNumNodes(), 0);
+    for (int i = 0; i < loaded.getNumNodes(); ++i)
+        BOOST_CHECK_EQUAL (loaded.getNode (i).version(), EL_NODE_VERSION);
+
+    engine.removeGraph (session->getNumGraphs() - 1);
+    context.services().find<SessionService>()->resetChanges (true);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
