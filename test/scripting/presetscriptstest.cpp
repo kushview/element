@@ -147,6 +147,7 @@ BOOST_AUTO_TEST_CASE (MidiCCProcess)
         for (const auto meta : buffer)
         {
             msg = meta.getMessage();
+            BOOST_CHECK_EQUAL (meta.samplePosition, 0);
             ++count;
         }
 
