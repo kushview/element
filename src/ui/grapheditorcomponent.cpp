@@ -1098,6 +1098,9 @@ void GraphEditorComponent::valueTreeChildAdded (ValueTree& parent, ValueTree& ch
 {
     if (child.hasType (types::Node))
     {
+        if (parent != graph.getNodesValueTree())
+            return; // added to a nested graph
+
         child.setProperty (tags::x, verticalLayout ? lastDropX : lastDropY, 0);
         child.setProperty (tags::y, verticalLayout ? lastDropY : lastDropX, 0);
         auto* comp = createBlock (Node (child, false));
