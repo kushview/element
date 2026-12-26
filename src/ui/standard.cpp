@@ -960,6 +960,7 @@ void StandardContent::getCommandInfo (CommandID commandID, ApplicationCommandInf
             if (getMainViewName() == EL_VIEW_SESSION_SETTINGS)
                 flags |= Info::isTicked;
             result.setInfo ("Session Settings", "Session Settings", "Session", flags);
+            break;
         }
         //=====
         case Commands::showGraphConfig: {
