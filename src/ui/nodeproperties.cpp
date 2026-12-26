@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <element/node.hpp>
+#include <element/processor.hpp>
 
 #include "ui/midimultichannelproperty.hpp"
 #include "ui/nodeproperties.hpp"
@@ -641,7 +642,7 @@ NodeProperties::NodeProperties (const Node& n, bool nodeProps, bool midiProps, b
             add (new MidiNotePropertyComponent (node.getPropertyAsValue (tags::keyEnd, false), "Key End"));
 
             // Transpose
-            add (new SliderPropertyComponent (node.getPropertyAsValue (tags::transpose, false), "Transpose", -24.0, 24.0, 1.0));
+            add (new SliderPropertyComponent (node.getPropertyAsValue (tags::transpose, false), "Transpose", -Processor::maxTransposeOffset, Processor::maxTransposeOffset, 1.0));
         }
     }
 

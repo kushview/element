@@ -26,21 +26,34 @@ public:
     /** Returns the current note offset */
     inline int getNoteOffset() const { return offset.get(); }
 
-    /** Process a single event */
-    inline static void process (juce::MidiMessage& message, const int offset)
+    /** Process a single event.
+
+        @return false if the event is a note transposed outside the MIDI range,
+                in which case it is left unchanged and should be dropped.
+    */
+    inline static bool process (juce::MidiMessage& message, const int offset) noexcept
     {
-        if (message.isNoteOnOrOff())
-            message.setNoteNumber (offset + message.getNoteNumber());
+        if (! message.isNoteOnOrOff())
+            return true;
+
+        const int note = offset + message.getNoteNumber();
+        if (! juce::isPositiveAndBelow (note, 128))
+            return false;
+
+        message.setNoteNumber (note);
+        return true;
     }
 
-    /** Process a single event */
-    inline void process (juce::MidiMessage& message) noexcept
+    /** Process a single event.
+
+        @return false if the event should be dropped.
+    */
+    inline bool process (juce::MidiMessage& message) noexcept
     {
-        if (message.isNoteOnOrOff())
-            message.setNoteNumber (offset.get() + message.getNoteNumber());
+        return process (message, offset.get());
     }
 
-    /** Process a MidiBuffer */
+    /** Process a MidiBuffer. Notes transposed outside the MIDI range are dropped. */
     inline void process (juce::MidiBuffer& midi, int numSamples)
     {
         if (0 == offset.get())
@@ -52,9 +65,8 @@ public:
             if (m.samplePosition >= numSamples)
                 break;
             msg = m.getMessage();
-            if (msg.isNoteOnOrOff())
-                msg.setNoteNumber (offset.get() + msg.getNoteNumber());
-            output.addEvent (msg, m.samplePosition);
+            if (process (msg))
+                output.addEvent (msg, m.samplePosition);
         }
 
         midi.swapWith (output);
