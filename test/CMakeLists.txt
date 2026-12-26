@@ -76,6 +76,7 @@ add_test(NAME "LatencyClampTests" COMMAND test_element --run_test=LatencyClampTe
 add_test(NAME "IONodeTests" COMMAND test_element --run_test=IONodeTests)
 add_test(NAME "LinearFadeTest" COMMAND test_element --run_test=LinearFadeTest)
 add_test(NAME "MidiChannelMapTest" COMMAND test_element --run_test=MidiChannelMapTest)
+add_test(NAME "GeometryBindingTests" COMMAND test_element --run_test=GeometryBindingTests)
 add_test(NAME "MidiMappingModelTests" COMMAND test_element --run_test=MidiMappingModelTests)
 add_test(NAME "MappingTargetTests" COMMAND test_element --run_test=MappingTargetTests)
 add_test(NAME "MidiMappingSessionTests" COMMAND test_element --run_test=MidiMappingSessionTests)
