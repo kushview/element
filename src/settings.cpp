@@ -95,9 +95,60 @@ const char* Settings::pluginListKey = "pluginList64";
 #endif
 #endif
 
+/** Writes only the values it changes, and keeps the rest of the file as it is. */
+class Settings::SharedFile : public PropertiesFile
+{
+public:
+    explicit SharedFile (const Options& o)
+        : PropertiesFile (o), options (o), saved (getAllProperties())
+    {
+        options.millisecondsBeforeSaving = -1;
+    }
+
+    ~SharedFile() override { write(); }
+
+    bool write()
+    {
+        const ScopedLock sl (getLock());
+        const auto& current = getAllProperties();
+        if (current == saved)
+            return true;
+
+        InterProcessLock processLock ("ElementSettings");
+        const InterProcessLock::ScopedLockType spl (processLock);
+
+        PropertiesFile disk (getFile(), options);
+        if (! getFile().existsAsFile() || ! disk.isValidFile())
+            disk.addAllPropertiesFrom (*this);
+        for (const auto& key : current.getAllKeys())
+            if (! saved.containsKey (key) || saved[key] != current[key])
+                disk.setValue (key, current[key]);
+        for (const auto& key : saved.getAllKeys())
+            if (! current.containsKey (key))
+                disk.removeValue (key);
+
+        if (! disk.saveIfNeeded())
+            return false;
+        saved = current;
+        return true;
+    }
+
+protected:
+    void propertyChanged() override
+    {
+        // The base class would write every value, including old ones.
+        sendChangeMessage();
+        write();
+    }
+
+private:
+    Options options;
+    StringPairArray saved;
+};
+
 Settings::Settings()
 {
-    PropertiesFile::Options opts;
+    auto& opts = options;
     opts.applicationName = EL_APP_NAME;
     opts.filenameSuffix = "conf";
     opts.osxLibrarySubFolder = "Application Support";
@@ -113,16 +164,15 @@ Settings::Settings()
     opts.folderName = EL_APP_DATA_SUBDIR;
 #endif
 
-    setStorageParameters (opts);
+    file = std::make_unique<SharedFile> (options);
 }
 
 Settings::~Settings() {}
 
 //=============================================================================
-PropertiesFile* Settings::getProps() const
-{
-    return (const_cast<Settings*> (this))->getUserSettings();
-}
+PropertiesFile* Settings::getUserSettings() { return file.get(); }
+bool Settings::saveIfNeeded() { return file->write(); }
+PropertiesFile* Settings::getProps() const { return file.get(); }
 
 bool Settings::getBool (std::string_view key, bool fallback) const noexcept
 {

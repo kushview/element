@@ -1355,14 +1355,14 @@ KnownPluginList& PluginManager::getKnownPlugins() { return priv->allPlugins; }
 const KnownPluginList& PluginManager::getKnownPlugins() const { return priv->allPlugins; }
 const File& PluginManager::getDeadAudioPluginsFile() const { return priv->deadAudioPlugins; }
 
-void PluginManager::saveUserPlugins (ApplicationProperties& settings)
+void PluginManager::saveUserPlugins (Settings& settings)
 {
     setPropertiesFile (settings.getUserSettings());
     if (auto elm = priv->allPlugins.createXml())
         elm->writeTo (detail::pluginsXmlFile());
 }
 
-void PluginManager::restoreUserPlugins (ApplicationProperties& settings)
+void PluginManager::restoreUserPlugins (Settings& settings)
 {
     setPropertiesFile (settings.getUserSettings());
     if (props == nullptr)

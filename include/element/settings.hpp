@@ -14,11 +14,27 @@ class Context;
 struct MidiPanicParams;
 struct MultithreadingParams;
 
-class Settings : public juce::ApplicationProperties,
-                 public juce::ChangeBroadcaster {
+/** The user settings.
+
+    The file is shared by every running copy of Element. A change is written right
+    away on top of what is on disk, so it doesn't undo the changes of other copies.
+ */
+class Settings : public juce::ChangeBroadcaster {
 public:
     Settings();
     ~Settings();
+
+    /** Returns the values read at startup, plus the changes made by this copy. */
+    juce::PropertiesFile* getUserSettings();
+
+    /** Writes any changes not saved yet.
+
+        @return false if the file could not be written
+    */
+    bool saveIfNeeded();
+
+    /** Returns the options used to locate and write the file. */
+    const juce::PropertiesFile::Options& getStorageParameters() const noexcept { return options; }
 
     static const char* checkForUpdatesKey;
     static const char* pluginListKey;
@@ -201,6 +217,9 @@ public:
     bool transportRespondToStartStopContinue() const;
 
 private:
+    class SharedFile;
+    juce::PropertiesFile::Options options;
+    std::unique_ptr<SharedFile> file;
     juce::PropertiesFile* getProps() const;
 };
 
