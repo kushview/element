@@ -32,14 +32,16 @@ void MidiSetListProcessor::clear()
 void MidiSetListProcessor::prepareToRender (double sampleRate, int maxBufferSize)
 {
     ignoreUnused (sampleRate, maxBufferSize);
+    updateProgramMap();
+}
 
-    {
-        ScopedLock sl (lock);
-        for (int i = 0; i < 128; ++i)
-            programMap[i] = -1;
-        for (const auto* const entry : entries)
-            programMap[entry->in] = entry->out;
-    }
+void MidiSetListProcessor::updateProgramMap()
+{
+    ScopedLock sl (lock);
+    for (int i = 0; i < 128; ++i)
+        programMap[i] = -1;
+    for (const auto* const entry : entries)
+        programMap[entry->in] = entry->out;
 }
 
 void MidiSetListProcessor::releaseResources() {}
@@ -198,8 +200,7 @@ void MidiSetListProcessor::editProgramEntry (int index,
         entry->tempo = tempo;
         entry->tsNum = tsNum;
         entry->tsDen = tsDen;
-        ScopedLock sl (lock);
-        programMap[entry->in] = entry->out;
+        updateProgramMap();
         sendChangeMessage();
     }
 }
@@ -211,8 +212,7 @@ void MidiSetListProcessor::removeProgramEntry (int index)
     {
         entries.remove (index, false);
         deleter.reset (entry);
-        ScopedLock sl (lock);
-        programMap[entry->in] = -1;
+        updateProgramMap();
         sendChangeMessage();
     }
 }

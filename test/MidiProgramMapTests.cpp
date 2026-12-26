@@ -7,7 +7,9 @@
 #include <element/processor.hpp>
 
 #include "nodes/midiprogrammap.hpp"
+#include "nodes/midisetlist.hpp"
 #include "engine/graphnode.hpp"
+#include "testutil.hpp"
 
 using namespace element;
 using namespace juce;
@@ -74,7 +76,54 @@ static void testMidiStream (ProcessorPtr node, const String& name = "Renders map
     }
 }
 
+/** Sends a program change through a node and returns the one that comes out. */
+static int renderProgram (Processor& node, int program)
+{
+    MidiBuffer midi;
+    AudioSampleBuffer audio (2, 64), cv;
+    midi.addEvent (MidiMessage::programChange (1, program), 0);
+    RenderContext rc (audio, cv, midi, audio.getNumSamples());
+    node.render (rc);
+
+    for (auto m : midi)
+        return m.getMessage().getProgramChangeNumber();
+    return -1;
+}
+
+template <class NodeType>
+static void checkEditedInput (NodeType& node)
+{
+    node.clear();
+    node.prepareToRender (44100.0, 64);
+    node.addProgramEntry ("First", 1, 5);
+    node.addProgramEntry ("Second", 3, 7);
+    BOOST_CHECK_EQUAL (renderProgram (node, 1), 5);
+
+    auto entry = node.getProgramEntry (0);
+    if constexpr (std::is_same_v<NodeType, MidiSetListProcessor>)
+        node.editProgramEntry (0, entry.name, 2, entry.out, entry.tempo);
+    else
+        node.editProgramEntry (0, entry.name, 2, entry.out);
+
+    BOOST_CHECK_EQUAL (renderProgram (node, 1), 1);
+    BOOST_CHECK_EQUAL (renderProgram (node, 2), 5);
+    BOOST_CHECK_EQUAL (renderProgram (node, 3), 7);
+
+    node.removeProgramEntry (0);
+    BOOST_CHECK_EQUAL (renderProgram (node, 2), 2);
+    BOOST_CHECK_EQUAL (renderProgram (node, 3), 7);
+}
+
 BOOST_AUTO_TEST_SUITE (MidiProgramMapTests)
+
+BOOST_AUTO_TEST_CASE (EditingInputRemovesOldMapping)
+{
+    ProcessorPtr map = new MidiProgramMapNode();
+    checkEditedInput (dynamic_cast<MidiProgramMapNode&> (*map));
+
+    ProcessorPtr setList = new MidiSetListProcessor (*test::context());
+    checkEditedInput (dynamic_cast<MidiSetListProcessor&> (*setList));
+}
 
 BOOST_AUTO_TEST_CASE (Basics)
 {
