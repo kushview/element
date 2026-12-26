@@ -53,13 +53,13 @@ int luaopen_el_Graphics (lua_State* L)
         // @int h Height of containing area
         "drawText", sol::overload (
             [] (Graphics& g, const char* text, Rectangle<int> r) { 
-                g.drawText (text, r.toFloat(), Justification::centred, true); 
+                g.drawText (String::fromUTF8 (text), r.toFloat(), Justification::centred, true); 
             },
             [] (Graphics& g, const char* text, Rectangle<double> r) { 
-                g.drawText (text, r.toFloat(), Justification::centred, true); 
+                g.drawText (String::fromUTF8 (text), r.toFloat(), Justification::centred, true); 
             },
             [] (Graphics& g, const char* text, Rectangle<float> r) { 
-                g.drawText (text, r, Justification::centred, true); 
+                g.drawText (String::fromUTF8 (text), r, Justification::centred, true); 
             }, 
             [] (Graphics& g, std::string t, int x, int y, int w, int h) { 
                 g.drawText (t, x, y, w, h, Justification::centred, true); 

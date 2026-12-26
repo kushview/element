@@ -223,7 +223,7 @@ inline static sol::table defineWidget (lua_State* L, const char* name, Args&&...
 
         /// Widget name (string).
         // @field Widget.name
-        "name",         sol::property ([] (Widget& self) { return self.getName().toStdString(); }, [] (Widget& self, const char* name) { self.setName (name); }),
+        "name",         sol::property ([] (Widget& self) { return self.getName().toStdString(); }, [] (Widget& self, const char* name) { self.setName (juce::String::fromUTF8 (name)); }),
 
         /// X position (readonly).
         // @field Widget.x

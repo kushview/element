@@ -36,7 +36,7 @@ inline static sol::table new_nodetype (lua_State* L, const char* name, Args&&...
         // @field Node.name
         "name", sol::property (
             [] (Node& self) { return self.getName().toStdString(); },
-            [] (Node& self, const char* name) { self.setName (name); }
+            [] (Node& self, const char* name) { self.setName (String::fromUTF8 (name)); }
         ),
         
         /// Validity flag (bool).
