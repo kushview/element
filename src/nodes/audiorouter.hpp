@@ -28,7 +28,12 @@ public:
 
     void setSize (int newIns, int newOuts, bool async = true);
     String getSizeString() const;
-    void setMatrixState (const MatrixState&);
+    /** Changes the patches without changing the size of the router.
+
+        @param matrix the patches to use. Cells outside of the router's size are
+                      ignored, and cells missing from the matrix are turned off.
+    */
+    void setMatrixState (const MatrixState& matrix);
     MatrixState getMatrixState() const;
     void setWithoutLocking (int src, int dst, bool set);
     juce::CriticalSection& getLock() { return lock; }
