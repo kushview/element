@@ -817,6 +817,15 @@ void GraphManager::processorArcsChanged()
     changed();
 }
 
+/** Adds or removes buses until there are as many as requested, if the plugin allows it. */
+static void setBusCount (AudioProcessor& proc, bool isInput, int count)
+{
+    while (proc.getBusCount (isInput) < count && proc.addBus (isInput))
+        ;
+    while (proc.getBusCount (isInput) > count && proc.removeBus (isInput))
+        ;
+}
+
 void GraphManager::setupNode (const ValueTree& data, ProcessorPtr obj)
 {
     jassert (obj && data.hasType (types::Node));
@@ -860,6 +869,14 @@ void GraphManager::setupNode (const ValueTree& data, ProcessorPtr obj)
                     const auto str = data.getProperty (tags::arrangement).toString();
                     const auto acs = AudioChannelSet::fromAbbreviatedString (str);
                     layout.outputBuses.add (acs);
+                }
+
+                // The plugin starts with its default buses, and some may have
+                // been added or removed.
+                if (! obj->isPrepared)
+                {
+                    setBusCount (*proc, true, layout.inputBuses.size());
+                    setBusCount (*proc, false, layout.outputBuses.size());
                 }
 
                 if (proc->checkBusesLayoutSupported (layout))
