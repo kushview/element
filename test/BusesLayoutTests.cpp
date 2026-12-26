@@ -3,6 +3,19 @@
 
 #include <boost/test/unit_test.hpp>
 
+#include <element/engine.hpp>
+#include <element/node.hpp>
+#include <element/nodefactory.hpp>
+#include <element/plugins.hpp>
+#include <element/processor.hpp>
+#include <element/services.hpp>
+#include <element/session.hpp>
+
+#include "nodes/baseprocessor.hpp"
+#include "services/sessionservice.hpp"
+#include "testutil.hpp"
+#include "ui/ioconfigurationwindow.hpp"
+
 #include <element/context.hpp>
 
 #include "engine/graphnode.hpp"
@@ -45,6 +58,75 @@ public:
 
     using AudioProcessor::setBusesLayoutWithoutEnabling;
 };
+
+} // namespace
+
+namespace {
+
+/** A plugin that can have from one to four stereo inputs. */
+class BusCountProcessor : public BaseProcessor {
+public:
+    BusCountProcessor()
+        : BaseProcessor (BusesProperties()
+                             .withInput ("In", AudioChannelSet::stereo())
+                             .withOutput ("Out", AudioChannelSet::stereo())) {}
+
+    bool canAddBus (bool isInput) const override { return isInput && getBusCount (true) < 4; }
+    bool canRemoveBus (bool isInput) const override { return isInput && getBusCount (true) > 1; }
+    void processBlock (AudioBuffer<float>& buffer, MidiBuffer&) override
+    {
+        enoughChannels = enoughChannels && buffer.getNumChannels() >= getTotalNumInputChannels();
+    }
+
+    const String getName() const override { return "Bus Count"; }
+    void prepareToPlay (double, int) override {}
+    void releaseResources() override {}
+    double getTailLengthSeconds() const override { return 0.0; }
+    bool acceptsMidi() const override { return false; }
+    bool producesMidi() const override { return false; }
+    AudioProcessorEditor* createEditor() override { return nullptr; }
+    bool hasEditor() const override { return false; }
+    int getNumPrograms() override { return 1; }
+    int getCurrentProgram() override { return 0; }
+    void setCurrentProgram (int) override {}
+    const String getProgramName (int) override { return {}; }
+    void changeProgramName (int, const String&) override {}
+    void getStateInformation (MemoryBlock&) override {}
+    void setStateInformation (const void*, int) override {}
+    void fillInPluginDescription (PluginDescription& desc) const override { desc.name = getName(); }
+
+    bool enoughChannels = true;
+};
+
+class BusCountProvider : public NodeProvider {
+public:
+    String format() const override { return EL_NODE_FORMAT_NAME; }
+    Processor* create (const String& ID) override
+    {
+        return ID == "test.busCount" ? NodeFactory::wrap (new BusCountProcessor()) : nullptr;
+    }
+    StringArray findTypes (const FileSearchPath&, bool, bool) override { return {}; }
+};
+
+TextButton* findButton (Component& parent, const String& text)
+{
+    for (auto* child : parent.getChildren()) {
+        if (auto* button = dynamic_cast<TextButton*> (child))
+            if (button->getButtonText() == text)
+                return button;
+        if (auto* button = findButton (*child, text))
+            return button;
+    }
+    return nullptr;
+}
+
+void click (Component& window, const String& text)
+{
+    auto* button = findButton (window, text);
+    BOOST_REQUIRE (button != nullptr);
+    button->triggerClick();
+    MessageManager::getInstance()->runDispatchLoopUntil (100);
+}
 
 } // namespace
 
@@ -106,6 +188,59 @@ BOOST_AUTO_TEST_CASE (ShrinkInputsBuildsSequenceSafely)
     graph.prepareToRender (44100.0, 512);
 
     BOOST_CHECK (true); // reaching here means no crash
+}
+
+BOOST_AUTO_TEST_CASE (AddAndRemoveBuses)
+{
+    auto& context = *element::test::context();
+    auto& engine = *context.services().find<EngineService>();
+    if (context.session()->getNumGraphs() == 0)
+        engine.addGraph (Node::createDefaultGraph ("Buses"), true);
+    context.plugins().getNodeFactory().add (new BusCountProvider());
+
+    PluginDescription desc;
+    desc.name = "Bus Count";
+    desc.pluginFormatName = EL_NODE_FORMAT_NAME;
+    desc.fileOrIdentifier = "test.busCount";
+    const auto node = engine.addPlugin (desc, true, 0.5f, 0.5f, true);
+    BOOST_REQUIRE (node.isValid());
+    ProcessorPtr object = node.getObject();
+    auto* proc = dynamic_cast<BusCountProcessor*> (object->getAudioProcessor());
+    BOOST_REQUIRE (proc != nullptr);
+    ProcessorPtr graph = node.getParentGraph().getObject();
+    graph->prepareToRender (44100.0, 512);
+    const bool wasSuspended = graph->isSuspended();
+
+    const auto check = [&] (int numBuses) {
+        BOOST_CHECK_EQUAL (proc->getBusCount (true), numBuses);
+        BOOST_CHECK_EQUAL (object->getNumPorts (PortType::Audio, true), proc->getTotalNumInputChannels());
+        PortArray ports;
+        node.getAudioInputs (ports);
+        BOOST_CHECK_EQUAL (ports.size(), proc->getTotalNumInputChannels());
+        BOOST_CHECK_EQUAL (graph->isSuspended(), wasSuspended);
+
+        AudioSampleBuffer audio (2, 512);
+        MidiBuffer midi;
+        RenderContext rc (audio, audio, midi, 512);
+        graph->render (rc);
+        BOOST_CHECK (proc->enoughChannels);
+    };
+
+    {
+        IOConfigurationWindow window (context, node, *proc);
+        click (window, "+");
+        check (2);
+        auto* apply = findButton (window, "Apply");
+        BOOST_REQUIRE (apply != nullptr);
+        BOOST_CHECK (apply->isEnabled());
+        click (window, "+");
+        check (3);
+        click (window, "-");
+        check (2);
+    }
+
+    engine.removeNode (node);
+    context.services().find<SessionService>()->resetChanges (true);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

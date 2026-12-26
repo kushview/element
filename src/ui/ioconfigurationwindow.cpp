@@ -26,6 +26,7 @@
 
 #include <element/audioengine.hpp>
 #include <element/context.hpp>
+#include <element/engine.hpp>
 #include <element/services.hpp>
 #include <element/ui/mainwindow.hpp>
 
@@ -399,7 +400,7 @@ private:
         {
             if (p->canAddBus (isInput))
             {
-                if (p->addBus (isInput))
+                if (owner.changeBusCount (isInput, true))
                 {
                     updateBusButtons();
                     updateBusLayout();
@@ -422,7 +423,7 @@ private:
         {
             if (p->getBusCount (isInput) > 1 && p->canRemoveBus (isInput))
             {
-                if (p->removeBus (isInput))
+                if (owner.changeBusCount (isInput, false))
                 {
                     currentBus = jmin (p->getBusCount (isInput) - 1, currentBus);
 
@@ -568,6 +569,26 @@ void IOConfigurationWindow::stabilize()
     {
         applyButton.setEnabled (p->checkBusesLayoutSupported (currentLayout));
     }
+}
+
+bool IOConfigurationWindow::changeBusCount (bool isInput, bool adding)
+{
+    auto* p = getAudioProcessor();
+    auto* engine = _context.services().find<EngineService>();
+    if (p == nullptr || engine == nullptr || ! engine->changeBusCount (_node, isInput, adding))
+        return false;
+
+    // Keep the layouts chosen for the other buses, which may not be applied yet.
+    auto layout = p->getBusesLayout();
+    const auto keepChosen = [] (Array<AudioChannelSet>& buses, const Array<AudioChannelSet>& chosen) {
+        for (int i = jmin (buses.size(), chosen.size()); --i >= 0;)
+            buses.set (i, chosen[i]);
+    };
+    keepChosen (layout.inputBuses, currentLayout.inputBuses);
+    keepChosen (layout.outputBuses, currentLayout.outputBuses);
+    currentLayout = layout;
+    stabilize();
+    return true;
 }
 
 uint32_t IOConfigurationWindow::getNodeID() const

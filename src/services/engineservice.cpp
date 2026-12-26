@@ -769,6 +769,40 @@ void EngineService::disconnectNode (const Node& node, const bool inputs, const b
         controller->disconnectNode (node.getNodeId(), inputs, outputs, audio, midi);
 }
 
+bool EngineService::changeBusCount (const Node& n, bool isInput, bool adding)
+{
+    Node node = n;
+    const Node graph = node.getParentGraph();
+    auto* manager = graphs->findGraphManagerFor (graph);
+    ProcessorPtr object = node.getObject();
+    ProcessorPtr graphObject = graph.getObject();
+    auto* proc = object != nullptr ? object->getAudioProcessor() : nullptr;
+    if (manager == nullptr || proc == nullptr || graphObject == nullptr)
+        return false;
+
+    // The plugin can't be rendered until its ports match its buses again.
+    const bool wasSuspended = graphObject->isSuspended();
+    graphObject->suspendProcessing (true);
+    graphObject->releaseResources();
+    proc->releaseResources();
+
+    const bool changed = adding ? proc->addBus (isInput) : proc->removeBus (isInput);
+    if (changed)
+        node.resetPorts();
+
+    graphObject->prepareToRender (graphObject->getSampleRate(), graphObject->getBlockSize());
+    graphObject->suspendProcessing (wasSuspended);
+
+    if (changed)
+    {
+        manager->removeIllegalConnections();
+        manager->syncArcsModel();
+        sibling<GuiService>()->stabilizeViews();
+    }
+
+    return changed;
+}
+
 void EngineService::activate()
 {
     Service::activate();

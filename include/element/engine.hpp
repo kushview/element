@@ -124,6 +124,16 @@ public:
     /** Disconnect the provided node */
     void disconnectNode (const Node& node, const bool inputs = true, const bool outputs = true, const bool audio = true, const bool midi = true);
 
+    /** Adds or removes the last bus of a node's plugin and updates its ports.
+
+        @param node     The node to change
+        @param isInput  true for an input bus, false for an output bus
+        @param adding   true to add a bus, false to remove the last one
+
+        @return true if the number of buses changed
+    */
+    bool changeBusCount (const Node& node, bool isInput, bool adding);
+
     /** Clear the root graph */
     void clear();
 
