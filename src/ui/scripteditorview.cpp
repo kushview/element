@@ -141,7 +141,7 @@ ScriptNodeScriptEditorView::ScriptNodeScriptEditorView (Context& context, const 
     if (auto* sn = dynamic_cast<ScriptNode*> (node.getObject()))
         sn->addChangeListener (this);
 
-    reload();
+    refreshCode();
     refreshError();
 }
 
@@ -170,8 +170,18 @@ void ScriptNodeScriptEditorView::refreshError()
         resized();
 }
 
+void ScriptNodeScriptEditorView::refreshCode()
+{
+    const auto newCode = getScriptContent();
+    if (newCode == nodeCode)
+        return;
+    nodeCode = newCode;
+    reload();
+}
+
 void ScriptNodeScriptEditorView::changeListenerCallback (ChangeBroadcaster*)
 {
+    refreshCode();
     refreshError();
 }
 
@@ -182,7 +192,8 @@ Result ScriptNodeScriptEditorView::updateScript()
     if (ScriptNode::Ptr sn = dynamic_cast<ScriptNode*> (node.getObject()))
     {
         auto& doc = sn->getCodeDocument (isEditingUI());
-        doc.replaceAllContent (getCodeDocument().getAllContent());
+        nodeCode = getCodeDocument().getAllContent();
+        doc.replaceAllContent (nodeCode);
         if (isEditingUI())
         {
             sn->sendChangeMessage();

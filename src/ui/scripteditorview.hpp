@@ -166,7 +166,11 @@ private:
     bool editingUI;
     TextButton applyButton;
     juce::Label errorLabel;
+    String nodeCode; // the node's code when it was last loaded or applied
     std::vector<boost::signals2::connection> connections;
+
+    /** Reloads the editor if the node's code was changed from somewhere else. */
+    void refreshCode();
 
     /** Shows the node's current script error below the editor, if any. */
     void refreshError();
