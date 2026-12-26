@@ -11,11 +11,11 @@ struct LuaTokeniserFunctions
 {
     static bool isControlStatement (String::CharPointerType token, const int tokenLength) noexcept
     {
-        static const char* const keywords2Char[] = { "if", "in", "do", nullptr };
+        static const char* const keywords2Char[] = { "if", "in", "do", "or", nullptr };
 
         static const char* const keywords3Char[] = { "end", "for", "not", "and", nullptr };
 
-        static const char* const keywords4Char[] = { "then", "else", nullptr };
+        static const char* const keywords4Char[] = { "then", "else", "goto", nullptr };
 
         static const char* const keywords5Char[] = { "until", "while", "break", nullptr };
 
