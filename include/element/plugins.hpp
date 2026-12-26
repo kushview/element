@@ -80,6 +80,10 @@ public:
     /** Scans for all audio plugin types using a child process */
     void scanAudioPlugins (const juce::StringArray& formats = juce::StringArray());
 
+    /** Returns the names of all third party formats that can be scanned,
+        including those which come from a node provider, e.g. CLAP. */
+    juce::StringArray getScannableFormats() const;
+
     /** Returns true if a scan is in progress using the child process */
     bool isScanningAudioPlugins();
 

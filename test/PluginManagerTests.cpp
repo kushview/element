@@ -87,4 +87,16 @@ BOOST_AUTO_TEST_CASE (UnverifiedClapPlugins)
 }
 #endif
 
+BOOST_AUTO_TEST_CASE (ScannableFormats)
+{
+    PluginManager manager;
+    manager.getNodeFactory().add (new CLAPProvider());
+    manager.addDefaultFormats();
+
+    auto formats = manager.getScannableFormats();
+    formats.sort (false);
+    BOOST_CHECK_EQUAL (formats.joinIntoString (",").toStdString(),
+                       Util::compiledAudioPluginFormats().joinIntoString (",").toStdString());
+}
+
 BOOST_AUTO_TEST_SUITE_END()

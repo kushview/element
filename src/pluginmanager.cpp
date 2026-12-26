@@ -1090,14 +1090,7 @@ private:
             scanner = nullptr;
         }
 
-        StringArray formatsToScan = names;
-        if (formatsToScan.isEmpty())
-        {
-            for (int i = 0; i < formats.getNumFormats(); ++i)
-                if (formats.getFormat (i)->getName() != "Element" && formats.getFormat (i)->canScanForPlugins())
-                    formatsToScan.add (formats.getFormat (i)->getName());
-            formatsToScan.add ("LV2");
-        }
+        const auto formatsToScan = names.isEmpty() ? owner.getScannableFormats() : names;
 
         scanner = std::make_unique<PluginScanner> (owner);
         scanner->addListener (this);
@@ -1407,6 +1400,20 @@ void PluginManager::scanAudioPlugins (const StringArray& names)
         return;
 
     priv->scanAudioPlugins (names);
+}
+
+StringArray PluginManager::getScannableFormats() const
+{
+    StringArray names;
+    for (auto* const format : priv->formats.getFormats())
+        if (format->getName() != EL_NODE_FORMAT_NAME && format->canScanForPlugins())
+            names.add (format->getName());
+
+    for (const auto* const provider : priv->nodes.providers())
+        if (provider->format() != EL_NODE_FORMAT_NAME)
+            names.addIfNotAlreadyThere (provider->format());
+
+    return names;
 }
 
 String PluginManager::getCurrentlyScannedPluginName() const
