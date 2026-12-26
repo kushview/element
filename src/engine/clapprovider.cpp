@@ -1876,8 +1876,34 @@ public:
         return static_cast<int64_t> (size);
     }
 
+    /** Hands over the parameter changes that render() is not going to read, because
+        the node is bypassed, disabled or not active. */
+    void flushParameters()
+    {
+        if (_params == nullptr || (_activated && isEnabled() && ! isSuspended()))
+            return;
+
+        // While active, flush() belongs to the audio thread. As in stopProcessing(),
+        // the lock is what allows calling it from here.
+        _processLock.lock();
+        _eventIn.clear();
+        _eventOut.clear();
+        _queueIn.readAll ([this] (const clap_event_header_t* ev) {
+            _eventIn.push (ev);
+        });
+        if (_eventIn.size() > 0)
+        {
+            const auto prev = gThreadType;
+            gThreadType = _activated ? ThreadType::AudioThread : ThreadType::MainThread;
+            _params->flush (_plugin, _eventIn.clapInputEvents(), _eventOut.clapOutputEvents());
+            gThreadType = prev;
+        }
+        _processLock.unlock();
+    }
+
     void getState (MemoryBlock& block) override
     {
+        flushParameters();
         if (auto state = (const clap_plugin_state_t*) _plugin->get_extension (_plugin, CLAP_EXT_STATE))
         {
             MemoryOutputStream mo (block, true);
@@ -1971,6 +1997,7 @@ public:
 
     void setState (const void* data, int size) override
     {
+        flushParameters();
         if (auto state = (const clap_plugin_state_t*) _plugin->get_extension (_plugin, CLAP_EXT_STATE))
         {
             MemoryInputStream mi (data, (size_t) size, false);
