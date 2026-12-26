@@ -21,7 +21,6 @@
 - Graph Mixer: channel strip name headers now use the node's block color from the graph editor.
 - Double-clicking a channel strip fader resets it to 0 dB.
 - Selected nodes now show the same accent outline in both the graph editor and the Graph Mixer.
-- Nodes can be transposed by up to 60 semitones in either direction, instead of 24 (#1119).
 - Note names throughout the UI now use scientific pitch notation (middle C = C4), matching the convention used by most DAWs.
 - Node context menu (graph editor, connection grid, plugin window) rebuilt on JUCE menu actions; item actions now run asynchronously, which avoids crashes when an action replaces the view that showed the menu.
 - Script node: DSP scripts are validated before they are applied by running a few cycles in a scratch state; scripts that raise or produce non-finite audio are rejected with the error shown in the script editor and logged to the console.
@@ -32,7 +31,6 @@
 - Blocks embedded in the graph return to their embedded state when the plugin window is closed.
 - MIDI Monitor note names displayed two octaves too high.
 - MIDI Monitor logged Start/Stop/Continue messages twice.
-- Transpose: notes moved past the ends of the MIDI range wrapped around to the opposite end. They are now dropped.
 - CLAP: plugin UIs displaying incorrectly on Linux.
 - Windows: the file watcher spun at 100% CPU and could prevent a clean shutdown when unhandled file change notifications were delivered (e.g. by OneDrive).
 - A Lua error inside a Script node's `process` function terminated the application with no crash report. Errors now disable that script and are reported instead.
