@@ -37,7 +37,6 @@
 - Enabled MIDI inputs and the default MIDI output were lost from settings across restarts, breaking external MIDI clock sync (#1181). MIDI settings are now saved when they change, remembered inputs whose device is unplugged are kept, and the plugin scanner and secondary instances no longer rewrite settings.
 - Lua console: the startup prelude failed silently in development builds, and log messages were appended to the console from the logging thread.
 - Linux: plugins bridged through yabridge crashed the plugin scanner, or Element itself when loaded unverified, because Element ignored SIGCHLD process-wide (#1149).
-- MIDI Learn ignored the channel of the incoming message, so mappings for the same note or CC on different channels all responded together (#1221). Learned mappings now store the channel; omni can still be selected in the MIDI Mappings panel.
 
 ## [1.2.0]
 
