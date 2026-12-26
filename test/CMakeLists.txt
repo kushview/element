@@ -58,6 +58,7 @@ target_compile_definitions(test_element PRIVATE
 
 # Register all test suites with CTest
 add_test(NAME "AtomicValueTests" COMMAND test_element --run_test=AtomicValueTests)
+add_test(NAME "AddPluginRedoTests" COMMAND test_element --run_test=AddPluginRedoTests)
 add_test(NAME "AtomicLockTests" COMMAND test_element --run_test=AtomicLockTests)
 add_test(NAME "AudioRoutingTests" COMMAND test_element --run_test=AudioRoutingTests)
 add_test(NAME "AuthTests" COMMAND test_element --run_test=AuthTests)

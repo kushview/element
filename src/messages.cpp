@@ -32,9 +32,10 @@ public:
     {
         if (! addedNode.isValid())
             return false;
-        if (! havePosition)
-            addedNode.getRelativePosition (x, y);
-        havePosition = true;
+        addedNode.savePluginState();
+        addedNode.getRelativePosition (x, y);
+        nodeData = addedNode.data().createCopy();
+        Node::sanitizeRuntimeProperties (nodeData);
         if (auto* ec = app.find<EngineService>())
             ec->removeNode (addedNode);
         addedNode = Node();
@@ -47,12 +48,21 @@ private:
     const PluginDescription description;
     const ConnectionBuilder builder;
     const bool verified = true;
-    double x, y;
-    bool havePosition = false;
+    juce::ValueTree nodeData; // the node as it was when undone
+    double x = 0.5;
+    double y = 0.5;
     Node addedNode;
 
     Node addPlugin (EngineService& ec)
     {
+        if (nodeData.isValid())
+        {
+            auto restored = ec.addNode (Node (nodeData, false), graph, builder);
+            if (restored.isValid())
+                restored.setRelativePosition (x, y);
+            return restored;
+        }
+
         auto node = app.context().plugins().getDefaultNode (description);
         if (! node.isValid())
             return ec.addPlugin (graph, description, builder, verified);
