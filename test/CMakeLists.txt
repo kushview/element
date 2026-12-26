@@ -52,6 +52,34 @@ foreach(_kind IN ITEMS crasher hanger)
     endif()
     add_dependencies(test_element el_test_${_kind})
 endforeach()
+
+# A CLAP plugin with a parameter and saved state.
+add_library(el_test_clapstate MODULE fixture/testclapstate.c)
+target_include_directories(el_test_clapstate PRIVATE
+    "${PROJECT_SOURCE_DIR}/deps/clap-juce-extensions/clap-libs/clap/include")
+set(_test_clapstate "${CMAKE_CURRENT_BINARY_DIR}/clapstate/TestClapState.clap")
+if(APPLE)
+    set_target_properties(el_test_clapstate PROPERTIES
+        PREFIX "" OUTPUT_NAME "TestClapState" SUFFIX ""
+        LIBRARY_OUTPUT_DIRECTORY "$<1:${_test_clapstate}/Contents/MacOS>")
+    file(WRITE "${_test_clapstate}/Contents/Info.plist"
+"<?xml version=\"1.0\" encoding=\"UTF-8\"?>
+<plist version=\"1.0\">
+<dict>
+    <key>CFBundleExecutable</key><string>TestClapState</string>
+    <key>CFBundleIdentifier</key><string>net.kushview.test.clapstate</string>
+    <key>CFBundlePackageType</key><string>BNDL</string>
+</dict>
+</plist>
+")
+else()
+    set_target_properties(el_test_clapstate PROPERTIES
+        PREFIX "" OUTPUT_NAME "TestClapState" SUFFIX ".clap"
+        LIBRARY_OUTPUT_DIRECTORY "$<1:${CMAKE_CURRENT_BINARY_DIR}/clapstate>")
+endif()
+add_dependencies(test_element el_test_clapstate)
+target_compile_definitions(test_element PRIVATE EL_TEST_CLAP_STATE="${_test_clapstate}")
+add_test(NAME "ClapStateTests" COMMAND test_element --run_test=ClapStateTests)
 target_compile_definitions(el_test_hanger PRIVATE EL_TEST_HANG=1)
 target_compile_definitions(test_element PRIVATE
     EL_TEST_BADPLUGINS_DIR="${CMAKE_CURRENT_BINARY_DIR}/badplugins")
