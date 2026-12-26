@@ -98,6 +98,7 @@ add_test(NAME "PluginManagerTests" COMMAND test_element --run_test=PluginManager
 add_test(NAME "PluginMetadataTests" COMMAND test_element --run_test=PluginMetadataTests)
 add_test(NAME "PluginScannerTests" COMMAND test_element --run_test=PluginScannerTests)
 add_test(NAME "PortListTests" COMMAND test_element --run_test=PortListTests)
+add_test(NAME "PluginEditorKeyTests" COMMAND test_element --run_test=PluginEditorKeyTests)
 add_test(NAME "PresetScriptsTest" COMMAND test_element --run_test=PresetScriptsTest)
 add_test(NAME "PortTypeTests" COMMAND test_element --run_test=PortTypeTests)
 add_test(NAME "RootGraphTests" COMMAND test_element --run_test=RootGraphTests)
