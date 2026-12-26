@@ -212,6 +212,7 @@ void NodePopupMenu::addMainItems (std::function<void()> removeAction)
 void NodePopupMenu::addConnectionSubmenu (const Port& port)
 {
     const bool isInput = port.isInput();
+    const Node graph = node.getParentGraph();
     NodeArray siblings;
     if (isInput)
         node.getPossibleSources (siblings);
@@ -240,8 +241,8 @@ void NodePopupMenu::addConnectionSubmenu (const Port& port)
                                                         dst.getNodeId(),
                                                         dstPort.index());
 
-            portMenu.addItem (p.getName(), true, ticked, postAction ([src, srcPort, dst, dstPort]() {
-                                  return new AddConnectionMessage (src.getNodeId(), srcPort.index(), dst.getNodeId(), dstPort.index());
+            portMenu.addItem (p.getName(), true, ticked, postAction ([src, srcPort, dst, dstPort, graph]() {
+                                  return new AddConnectionMessage (src.getNodeId(), srcPort.index(), dst.getNodeId(), dstPort.index(), graph);
                               }));
         }
 
