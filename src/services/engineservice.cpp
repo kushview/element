@@ -1104,6 +1104,7 @@ void EngineService::changeBusesLayout (const Node& n, const AudioProcessor::Buse
         {
             if (proc->checkBusesLayoutSupported (layout))
             {
+                const bool graphWasSuspended = gp->isSuspended();
                 while (! gp->isSuspended())
                     gp->suspendProcessing (true);
                 gp->releaseResources();
@@ -1118,7 +1119,7 @@ void EngineService::changeBusesLayout (const Node& n, const AudioProcessor::Buse
 
                 gp->prepareToRender (gp->getSampleRate(), gp->getBlockSize());
 
-                while (gp->isSuspended())
+                while (! graphWasSuspended && gp->isSuspended())
                     gp->suspendProcessing (false);
 
                 controller->removeIllegalConnections();
