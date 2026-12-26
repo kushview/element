@@ -116,17 +116,38 @@ BOOST_AUTO_TEST_CASE (FromCaptureNote)
     BOOST_REQUIRE_EQUAL (m.getEventId(), 60);
 }
 
+BOOST_AUTO_TEST_CASE (FromCaptureStoresChannel)
+{
+    const auto cc = MidiMessage::controllerEvent (3, 7, 100);
+    const auto note = MidiMessage::noteOn (16, 60, (uint8) 90);
+
+    BOOST_REQUIRE_EQUAL (MidiMapping::fromCapture ("d", cc, "parameter", Uuid(), 0).getMidiChannel(), 3);
+    BOOST_REQUIRE_EQUAL (MidiMapping::fromCapture ("d", note, "parameter", Uuid(), 0).getMidiChannel(), 16);
+    BOOST_REQUIRE_EQUAL (MidiMapping::fromCaptureTempo ("d", cc).getMidiChannel(), 3);
+    BOOST_REQUIRE_EQUAL (MidiMapping::fromCaptureTempo ("d", note).getMidiChannel(), 16);
+    BOOST_REQUIRE_EQUAL (MidiMapping::fromCaptureTransport ("d", cc, "play").getMidiChannel(), 3);
+    BOOST_REQUIRE_EQUAL (MidiMapping::fromCaptureTransport ("d", note, "play").getMidiChannel(), 16);
+}
+
 BOOST_AUTO_TEST_CASE (MatchesController)
 {
     Uuid node;
     auto m = MidiMapping::fromCapture ("d", MidiMessage::controllerEvent (1, 7, 0), "parameter", node, 0);
-    // omni channel (default 0) matches any channel
     BOOST_REQUIRE (m.matches (MidiMessage::controllerEvent (1, 7, 64)));
-    BOOST_REQUIRE (m.matches (MidiMessage::controllerEvent (9, 7, 64)));
+    // only the captured channel matches
+    BOOST_REQUIRE (! m.matches (MidiMessage::controllerEvent (9, 7, 64)));
     // wrong CC number rejected
     BOOST_REQUIRE (! m.matches (MidiMessage::controllerEvent (1, 8, 64)));
     // note message rejected for a controller mapping
     BOOST_REQUIRE (! m.matches (MidiMessage::noteOn (1, 7, (uint8) 64)));
+}
+
+BOOST_AUTO_TEST_CASE (MatchesOmni)
+{
+    auto m = MidiMapping::fromCapture ("d", MidiMessage::controllerEvent (1, 7, 0), "parameter", Uuid(), 0);
+    m.setProperty (tags::midiChannel, 0);
+    BOOST_REQUIRE (m.matches (MidiMessage::controllerEvent (1, 7, 64)));
+    BOOST_REQUIRE (m.matches (MidiMessage::controllerEvent (9, 7, 64)));
 }
 
 BOOST_AUTO_TEST_CASE (MatchesSpecificChannel)

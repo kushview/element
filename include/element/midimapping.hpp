@@ -196,15 +196,17 @@ public:
     }
 
 private:
-    /** Populate eventType/eventId from a note or controller message. */
+    /** Populate eventType/eventId/midiChannel from a note or controller message. */
     void setEventFromMessage (const juce::MidiMessage& msg)
     {
         if (msg.isController()) {
             setProperty (tags::eventType, "controller");
             setProperty (tags::eventId, msg.getControllerNumber());
+            setProperty (tags::midiChannel, msg.getChannel());
         } else if (msg.isNoteOnOrOff()) {
             setProperty (tags::eventType, "note");
             setProperty (tags::eventId, msg.getNoteNumber());
+            setProperty (tags::midiChannel, msg.getChannel());
         }
     }
 
