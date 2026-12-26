@@ -137,36 +137,17 @@ struct LuaTokeniserFunctions
         return LuaTokeniser::tokenType_identifier;
     }
 
+    /** Skips the rest of a long comment, which ends at the first "]]". */
     template <typename Iterator>
-    static void skipComment (Iterator& source) noexcept
+    static void skipLongComment (Iterator& source) noexcept
     {
-        int dashes = 0, brackets = 0;
-        bool lastWasDash = false, lastWasBracket = false;
-        for (;;)
+        bool lastWasBracket = false;
+
+        while (const auto c = source.nextChar())
         {
-            auto c = source.nextChar();
-
-            if (c == 0 || (dashes == 2 && brackets == 2))
+            if (c == ']' && lastWasBracket)
                 break;
-
-            if (c == '-')
-            {
-                dashes = lastWasDash ? 2 : 1;
-                brackets = 0;
-                lastWasDash = true;
-                lastWasBracket = false;
-            }
-            else if (c == ']' && dashes == 2)
-            {
-                brackets = lastWasBracket ? 2 : 1;
-                lastWasDash = false;
-                lastWasBracket = true;
-            }
-            else
-            {
-                lastWasDash = lastWasBracket = false;
-                dashes = brackets = 0;
-            }
+            lastWasBracket = c == ']';
         }
     }
 
@@ -242,7 +223,7 @@ struct LuaTokeniserFunctions
                     {
                         source.skip();
                         if (source.peekNextChar() == '[')
-                            skipComment (source);
+                            skipLongComment (source);
                         else
                             source.skipToEndOfLine();
                     }
