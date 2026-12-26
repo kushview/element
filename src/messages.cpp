@@ -89,6 +89,13 @@ public:
         const Node newNode (nodeData, false);
         auto createdNode (ec.addNode (newNode, targetGraph, builder));
         createdNode.setRelativePosition (x, y); // TODO: GraphManager should handle this
+        if (newNode.hasPosition())
+        {
+            // the graph editor places added nodes at the last drop position
+            double editorX = 0.0, editorY = 0.0;
+            newNode.getPosition (editorX, editorY);
+            createdNode.setPosition (editorX, editorY);
+        }
 
         for (const auto* arc : arcs)
             ec.addConnection (arc->sourceNode, arc->sourcePort, arc->destNode, arc->destPort, targetGraph);

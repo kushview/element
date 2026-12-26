@@ -1118,6 +1118,17 @@ void GraphEditorComponent::valueTreeChildAdded (ValueTree& parent, ValueTree& ch
     }
 }
 
+void GraphEditorComponent::valueTreePropertyChanged (ValueTree& tree, const Identifier& property)
+{
+    if (property != tags::x && property != tags::y)
+        return;
+
+    const Node node (tree, false);
+    if (auto* block = findBlock (node))
+        if (node.hasPosition())
+            block->updatePosition();
+}
+
 void GraphEditorComponent::valueTreeChildRemoved (ValueTree& parent,
                                                   ValueTree& child,
                                                   int index)
