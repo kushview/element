@@ -150,4 +150,14 @@ BOOST_AUTO_TEST_CASE (GZipEncode)
     BOOST_REQUIRE (sExceptionError.trim() == decompressed.trim());
 }
 
+BOOST_AUTO_TEST_CASE (NonAscii)
+{
+    LuaFixture fix;
+    ScriptLoader loader (fix.luaState());
+    BOOST_REQUIRE (loader.load (String::fromUTF8 ("-- \xc3\xa9\xc3\xb1\nreturn 12345")));
+    sol::object result = loader.call();
+    BOOST_REQUIRE (result.is<int>());
+    BOOST_REQUIRE_EQUAL (result.as<int>(), 12345);
+}
+
 BOOST_AUTO_TEST_SUITE_END()
