@@ -146,7 +146,9 @@ void SessionService::openFile (const File& file)
     }
     else if (file.hasFileExtension ("els"))
     {
-        document->saveIfNeededAndUserAgrees();
+        if (! saveIfNeededAndUserAgrees())
+            return;
+
         // The named session being replaced no longer needs its sidecar. An
         // untitled sidecar is left alone: at startup the document is pristine
         // and that file may belong to a session that was never saved.
