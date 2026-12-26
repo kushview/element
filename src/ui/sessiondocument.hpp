@@ -24,11 +24,18 @@ public:
         return getFile().getNonexistentSibling (true);
     }
 
+    /** Sets whether saving also names the session after its file, as in "Save As".
+
+        @param shouldName If true, each successful save changes the session's name
+    */
+    void setNamesSessionAfterFile (bool shouldName) { namesSessionAfterFile = shouldName; }
+
     void changeListenerCallback (ChangeBroadcaster*) override;
 
 private:
     SessionPtr session;
     File lastSession;
+    bool namesSessionAfterFile = false;
     friend class Session;
     void onSessionChanged();
 };
