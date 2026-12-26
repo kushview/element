@@ -127,11 +127,18 @@ public:
     {
         return c * 28;
     }
+
+    /** Returns the buffer size for a channel, in samples. */
+    int sizeForChannel (const int c, const double sampleRate) const
+    {
+        return spreadForChannel (c) + roundToIntAccurate (*length * sampleRate * 0.001);
+    }
+
     void prepareToPlay (double sampleRate, int maximumExpectedSamplesPerBlock) override
     {
         lastLength = *length;
         for (int i = 0; i < 2; ++i)
-            comb[i].setSize (spreadForChannel (i) + (*length * sampleRate * 0.001));
+            comb[i].setSize (sizeForChannel (i, sampleRate));
         setPlayConfigDetails (stereo ? 2 : 1, stereo ? 2 : 1, sampleRate, maximumExpectedSamplesPerBlock);
     }
 
@@ -145,9 +152,8 @@ public:
     {
         if (lastLength != *length)
         {
-            const int newSize = roundToIntAccurate (*length * getSampleRate() * 0.001);
             for (int i = 0; i < 2; ++i)
-                comb[i].setSize (newSize);
+                comb[i].setSize (sizeForChannel (i, getSampleRate()));
             lastLength = *length;
         }
 
