@@ -608,7 +608,7 @@ void Node::resetPorts()
 {
     if (ProcessorPtr ptr = getObject())
     {
-        ptr->refreshPorts();
+        ptr->resetPorts();
         ValueTree newPorts = ptr->createPortsData();
         ValueTree ports = getPortsValueTree();
         objectData.removeChild (ports, nullptr);
