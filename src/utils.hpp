@@ -356,7 +356,7 @@ inline static juce::MidiMessage processOscToMidiMessage (const juce::OSCMessage&
         if (numArgs >= 2)
         {
             /** channel, pressure */
-            return juce::MidiMessage::noteOff ((int) values[0], (int) values[1]);
+            return juce::MidiMessage::channelPressureChange ((int) values[0], (int) values[1]);
         }
     }
     else if (command == "controlChange")
