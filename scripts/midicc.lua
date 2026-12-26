@@ -48,7 +48,7 @@ local function process (_, m, p, c)
 
     -- Only emit a message when the scaled value changes.
     if value ~= lastValue then
-        output:insertPacked (midi.controller (channel, cc, value), 0)
+        output:insertPacked (midi.controller (channel, cc, value), 1)
         lastValue = value
     end
 
