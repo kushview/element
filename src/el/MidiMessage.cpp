@@ -212,8 +212,8 @@ static int midimessage_tempo_ticks (lua_State* L)
 midimessage_is (active_sense, isActiveSense)
 
 midimessage_is (start, isMidiStart)
-midimessage_is (stop, isMidiStart)
-midimessage_is (continue, isMidiStart)
+midimessage_is (stop, isMidiStop)
+midimessage_is (continue, isMidiContinue)
 midimessage_is (clock, isMidiClock)
 
 midimessage_is (spp, isSongPositionPointer)

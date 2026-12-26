@@ -84,6 +84,7 @@ add_test(NAME "MappingLearnTests" COMMAND test_element --run_test=MappingLearnTe
 add_test(NAME "MidiClockTest" COMMAND test_element --run_test=MidiClockTest)
 add_test(NAME "MidiEngineTests" COMMAND test_element --run_test=MidiEngineTests)
 add_test(NAME "MidiMonitorTests" COMMAND test_element --run_test=MidiMonitorTests)
+add_test(NAME "MidiMessageBindingTests" COMMAND test_element --run_test=MidiMessageBindingTests)
 add_test(NAME "MidiProgramMapTests" COMMAND test_element --run_test=MidiProgramMapTests)
 add_test(NAME "MidiProgramTests" COMMAND test_element --run_test=MidiProgramTests)
 add_test(NAME "MidiScriptTests" COMMAND test_element --run_test=MidiScriptTests)
