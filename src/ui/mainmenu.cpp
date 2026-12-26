@@ -390,7 +390,7 @@ void MainMenu::buildPluginMainMenu (Commands& cmd, PopupMenu& menu)
 
     menu.addCommandItem (&cmd, Commands::showAbout, "About Element");
     menu.addSeparator();
-    menu.addItem (99999, "Close all plugin windows...");
+    menu.addCommandItem (&cmd, Commands::hideAllPluginWindows, "Close all plugin windows...");
 
 #if 0
     menu.addSeparator();
