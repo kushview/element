@@ -18,7 +18,6 @@ local output = MidiBuffer.new ()
 local wasPlaying = false
 local lastSamplePosition = -1
 local sampleRate = 44100.0
-local bufSize    = 512
 local buffer     = bytes.new (10)
 local framesPerSecond = 24
 
@@ -30,15 +29,14 @@ local function layout ()
 end
 
 -- prepare for rendering
-local function prepare (rate, block)
+local function prepare (rate)
     -- reserve memory and clear the output buffer
     output:reserve (256)
     output:clear ()
     sampleRate = rate
-    bufSize    = block
 end
 
-local function process (_, m, _, _, t)
+local function process (a, m, _, _, t)
     -- Get MIDI input buffer from the MidiPipe
     local input = m:get (1)
 
@@ -46,6 +44,8 @@ local function process (_, m, _, _, t)
 
     local playing        = t:playing ()
     local samplePosition = t:frame ()
+    -- Blocks can be shorter than the size passed to prepare
+    local bufSize        = a:length ()
 
     local wasJumped = samplePosition ~= lastSamplePosition and lastSamplePosition >= 0
     if not playing and (wasPlaying or wasJumped) then
@@ -54,12 +54,12 @@ local function process (_, m, _, _, t)
     end
 
     if playing then
-        local msg, frame, sentMessages = 0
-
-        repeat
-            sentMessages, msg, frame = midi.quarterframetransport (samplePosition, bufSize, sampleRate, framesPerSecond, sentMessages)
-            output:insertPacked (msg, frame)
-        until msg == nil
+        local sentMessages, msg, offset = midi.quarterframetransport (samplePosition, bufSize, sampleRate, framesPerSecond, 0)
+        while msg do
+            -- Frames in a MidiBuffer start at 1
+            output:insertPacked (msg, offset + 1)
+            sentMessages, msg, offset = midi.quarterframetransport (samplePosition, bufSize, sampleRate, framesPerSecond, sentMessages)
+        end
     end
 
     wasPlaying = playing

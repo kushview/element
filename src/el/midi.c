@@ -358,10 +358,11 @@ static int f_quarterframetransport (lua_State* L)
 
     const lua_Number samplesPerQuarterFrame = sampleRate / (lua_Number) framesPerSecond / QUARTER_FRAMES_PER_FRAME;
     const lua_Integer totalNumberOfQuarterFrames = (lua_Integer) ceil ((lua_Number) currentSample / samplesPerQuarterFrame);
-    const lua_Integer totalNumberOfQuarterFrameAtBlockEnd = (lua_Integer) floor ((lua_Number) (currentSample + blockSize) / samplesPerQuarterFrame);
+    // The sample at the end of the block belongs to the next one.
+    const lua_Integer firstQuarterFrameOfNextBlock = (lua_Integer) ceil ((lua_Number) (currentSample + blockSize) / samplesPerQuarterFrame);
 
     lua_Integer quarterFrame = totalNumberOfQuarterFrames + sentMessagesCounter;
-    if (quarterFrame <= totalNumberOfQuarterFrameAtBlockEnd)
+    if (quarterFrame < firstQuarterFrameOfNextBlock)
     {
         lua_Integer sequenceNumber = quarterFrame % MESSAGES_PER_MTC_CYCLE;
         const lua_Integer totalNumberOfFramesPassedSinceMessage0 = quarterFrame / MESSAGES_PER_MTC_CYCLE * MESSAGES_PER_MTC_CYCLE / QUARTER_FRAMES_PER_FRAME;
