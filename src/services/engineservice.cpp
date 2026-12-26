@@ -353,6 +353,8 @@ void EngineService::addGraph (const Node& newGraph, bool makeActive)
                                                       : Node (newGraph.data().createCopy(), false);
     auto engine = context().audio();
     auto session = context().session();
+    if (session->getNumGraphs() == 0)
+        makeActive = true; // the engine has no other graph to render
     String err = node.isGraph() ? String() : "Not a graph";
 
     if (err.isNotEmpty())
