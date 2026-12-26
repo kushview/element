@@ -146,7 +146,25 @@ public:
 
     void setContentFactory (std::unique_ptr<ContentFactory>);
 
-    using RecentFiles = juce::RecentlyOpenedFilesList;
+    /** The list of recent files, shared on disk by every running copy of Element.
+
+        Changes are written right away, on top of what other copies have saved.
+     */
+    class RecentFiles : public juce::RecentlyOpenedFilesList {
+    public:
+        /** Reads the list from disk. */
+        void load();
+
+        /** Adds a file to the top of the saved list. */
+        void addFile (const juce::File& file);
+
+        /** Removes all files from the saved list. */
+        void clear();
+
+    private:
+        void save() const;
+    };
+
     RecentFiles& recentFiles();
 
     void saveSettings() override;
