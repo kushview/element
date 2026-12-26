@@ -100,6 +100,7 @@ add_test(NAME "PluginScannerTests" COMMAND test_element --run_test=PluginScanner
 add_test(NAME "PortListTests" COMMAND test_element --run_test=PortListTests)
 add_test(NAME "PresetScriptsTest" COMMAND test_element --run_test=PresetScriptsTest)
 add_test(NAME "PortTypeTests" COMMAND test_element --run_test=PortTypeTests)
+add_test(NAME "MidiOutputPreferenceTests" COMMAND test_element --run_test=MidiOutputPreferenceTests)
 add_test(NAME "RootGraphTests" COMMAND test_element --run_test=RootGraphTests)
 add_test(NAME "ScriptNodeTests" COMMAND test_element --run_test=ScriptNodeTests)
 add_test(NAME "ScriptInfoTest" COMMAND test_element --run_test=ScriptInfoTest)
