@@ -273,7 +273,13 @@ ValueTree Node::resetIds (const ValueTree& data)
     if (result.getParent().isValid())
         return result;
     result.removeProperty (tags::id, nullptr);
-    result.setProperty (tags::uuid, Uuid().toString(), nullptr);
+    // Nested nodes need new UUIDs too, but keep their ids: the arcs refer to them.
+    Node (result, false).forEach ([] (const ValueTree& tree) {
+        if (! tree.hasType (types::Node))
+            return;
+        auto node = tree;
+        node.setProperty (tags::uuid, Uuid().toString(), nullptr);
+    });
     return result;
 }
 
