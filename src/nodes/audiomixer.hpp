@@ -56,6 +56,7 @@ public:
 
     private:
         friend class AudioMixerProcessor;
+        static constexpr int noRequest = -1;
         const int trackId;
         const int numChannels;
         Array<Atomic<float>> rms;
@@ -63,6 +64,13 @@ public:
         Atomic<int> nextMute;
         Atomic<float> gain;
         Atomic<float> nextGain;
+
+        /** Discards requests that have not been applied yet. */
+        void clearRequests()
+        {
+            nextMute = noRequest;
+            nextGain = noRequest;
+        }
 
         void reset()
         {
@@ -117,6 +125,7 @@ public:
         addLegacyParameter (masterMute = new AudioParameterBool (juce::ParameterID ("masterMute", 1), "Master Mute", false));
         addLegacyParameter (masterVolume = new AudioParameterFloat (juce::ParameterID ("masterVolume", 1), "Master Volume", -120.0f, 12.0f, 0.f));
         masterMonitor = new Monitor (-1, 2);
+        masterMonitor->clearRequests();
     }
 
     ~AudioMixerProcessor();
