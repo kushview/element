@@ -108,6 +108,7 @@ add_test(NAME "ScriptManagerTest" COMMAND test_element --run_test=ScriptManagerT
 add_test(NAME "ScriptPlayground" COMMAND test_element --run_test=ScriptPlayground)
 add_test(NAME "SessionRecoveryTests" COMMAND test_element --run_test=SessionRecoveryTests)
 add_test(NAME "StartupGuardTests" COMMAND test_element --run_test=StartupGuardTests)
+add_test(NAME "SessionSaveTests" COMMAND test_element --run_test=SessionSaveTests)
 add_test(NAME "SessionLoadBenchTests" COMMAND test_element --run_test=SessionLoadBenchTests)
 add_test(NAME "ShuttleTests" COMMAND test_element --run_test=ShuttleTests)
 add_test(NAME "TapTempoTests" COMMAND test_element --run_test=TapTempoTests)
