@@ -1,6 +1,8 @@
 // Copyright 2023 Kushview, LLC <info@kushview.net>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <limits>
+
 #include <element/ui/navigation.hpp>
 #include <element/ui/style.hpp>
 #include <element/engine.hpp>
@@ -92,6 +94,8 @@ public:
                                          TRANS ("Select Audio File")));
         addAndMakeVisible (chooser.get());
         chooser->setShowFullPathName (false);
+        // The list shows whole watched folders, not just recent files.
+        chooser->setMaxNumberOfRecentFiles (std::numeric_limits<int>::max());
 
         addAndMakeVisible (watchButton);
         watchButton.setIcon (Icon (getIcons().fasFolderOpen, Colours::black));
@@ -139,14 +143,15 @@ public:
     {
         if (recentsDir.isDirectory())
         {
+            auto names = chooser->getRecentlyUsedFilenames();
             for (DirectoryEntry entry : RangedDirectoryIterator (recentsDir, recursive, processor.getWildcard()))
-            {
-                if (entry.getFile().isDirectory())
-                    continue;
-                chooser->addRecentlyUsedFile (entry.getFile());
-            }
+                if (! entry.getFile().isDirectory())
+                    names.add (entry.getFile().getFullPathName());
 
-            sortRecents();
+            // Update the list once: every change rebuilds the whole menu.
+            names.removeDuplicates (true);
+            names.sort (false);
+            chooser->setRecentlyUsedFilenames (names);
         }
     }
 
@@ -283,13 +288,6 @@ private:
     std::unique_ptr<FileChooser> folderChooser;
 
     int _transportButtonSize = 32;
-
-    void sortRecents()
-    {
-        auto names = chooser->getRecentlyUsedFilenames();
-        names.sort (false);
-        chooser->setRecentlyUsedFilenames (names);
-    }
 
     void bindHandlers()
     {
