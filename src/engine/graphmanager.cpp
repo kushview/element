@@ -237,6 +237,9 @@ public:
 
             manager = std::make_unique<GraphManager> (*sub, owner.pluginManager);
             manager->setNodeModel (node);
+
+            // The updater in the model belongs to the subgraph's own manager.
+            portsChangedConnection = object->portsChanged.connect ([this] { owner.syncArcsModel(); });
         }
         else
         {
@@ -253,6 +256,7 @@ public:
 
     ~Binding()
     {
+        portsChangedConnection.disconnect();
         if (manager != nullptr)
         {
             manager.reset();
@@ -283,6 +287,7 @@ private:
     Node node;
     ValueTree data;
     std::unique_ptr<GraphManager> manager;
+    SignalConnection portsChangedConnection;
     [[maybe_unused]] UndoManager* undo = nullptr;
 };
 
@@ -834,8 +839,10 @@ void GraphManager::setupNode (const ValueTree& data, ProcessorPtr obj)
         bindings.add (new Binding (*this, obj, node));
         resetPorts = true;
     }
-
-    node.setProperty (tags::updater, new NodeModelUpdater (*this, data, obj.get()));
+    else
+    {
+        node.setProperty (tags::updater, new NodeModelUpdater (*this, data, obj.get()));
+    }
 
     if (auto* const proc = obj->getAudioProcessor())
     {
