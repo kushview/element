@@ -141,7 +141,11 @@ void AudioRouterNode::setSize (int newIns, int newOuts, bool async)
 
 void AudioRouterNode::setMatrixState (const MatrixState& matrix)
 {
+    // Programs keep the size they were created with, the router may not.
+    const int numRows = state.getNumRows();
+    const int numColumns = state.getNumColumns();
     state = matrix;
+    state.resize (numRows, numColumns, true);
     applyMatrix (state);
 }
 
