@@ -57,6 +57,7 @@ target_compile_definitions(test_element PRIVATE
     EL_TEST_BADPLUGINS_DIR="${CMAKE_CURRENT_BINARY_DIR}/badplugins")
 
 # Register all test suites with CTest
+add_test(NAME "NodeChannelStripTests" COMMAND test_element --run_test=NodeChannelStripTests)
 add_test(NAME "AtomicValueTests" COMMAND test_element --run_test=AtomicValueTests)
 add_test(NAME "AtomicLockTests" COMMAND test_element --run_test=AtomicLockTests)
 add_test(NAME "AudioRoutingTests" COMMAND test_element --run_test=AudioRoutingTests)
