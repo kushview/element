@@ -80,7 +80,7 @@ inline static sol::table new_nodetype (lua_State* L, const char* name, Args&&...
         // graph or not.  Subject to change and add more types.
         // @function Node:nodeType
         // @treturn string
-        "nodeType",    [](Node& self) { return self.getNodeType().toString(); },
+        "nodeType",    [](Node& self) { return self.getNodeType().toString().toStdString(); },
 
         /// Returns true if this is a graph.
         // @function Node:isGraph
