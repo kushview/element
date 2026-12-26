@@ -427,6 +427,7 @@ uint32 GraphManager::addNode (const PluginDescription* desc, double rx, double r
                                              : Node::createDefaultGraph (desc->name).data();
 
         data.setProperty (tags::id, static_cast<int64> (nodeId), nullptr)
+            .setProperty (tags::version, EL_NODE_VERSION, nullptr)
             .setProperty (tags::format, desc->pluginFormatName, nullptr)
             .setProperty (tags::identifier, desc->fileOrIdentifier, nullptr)
             .setProperty (tags::type, object->getTypeString(), nullptr)
@@ -823,6 +824,11 @@ void GraphManager::setupNode (const ValueTree& data, ProcessorPtr obj)
     Node node (data, false);
     node.setProperty (tags::type, obj->getTypeString())
         .setProperty (tags::object, obj.get());
+
+    // Nodes used to be saved without a version, and would be migrated as old
+    // ones the next time they are added.
+    if (! data.hasProperty (tags::version))
+        node.setProperty (tags::version, EL_NODE_VERSION);
 
     PortArray ins, outs;
     node.getPorts (ins, outs, PortType::Audio);
