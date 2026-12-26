@@ -482,10 +482,13 @@ void AudioMixerProcessor::processBlock (AudioSampleBuffer& audio, MidiBuffer& mi
         for (int c = 0; c < output.getNumChannels(); ++c)
             output.copyFromWithRamp (c, 0, tempBuffer.getReadPointer (c), numSamples, lastGain, gain);
 
-    if (gain != masterMonitor->nextGain.get())
-        *masterVolume = Decibels::gainToDecibels (masterMonitor->nextGain.get(), (float) EL_FADER_MIN_DB);
-    if (static_cast<int> (*masterMute) != masterMonitor->nextMute.get())
-        *masterMute = masterMonitor->nextMute.get() <= 0 ? false : true;
+    // Requests are applied once, so they don't undo later parameter changes.
+    const float requestedGain = masterMonitor->nextGain.exchange (Monitor::noRequest);
+    if (requestedGain >= 0.0f)
+        *masterVolume = Decibels::gainToDecibels (requestedGain, (float) EL_FADER_MIN_DB);
+    const int requestedMute = masterMonitor->nextMute.exchange (Monitor::noRequest);
+    if (requestedMute >= 0)
+        *masterMute = requestedMute > 0;
 
     masterMonitor->muted.set (*masterMute);
     masterMonitor->gain.set (gain);
@@ -631,10 +634,9 @@ void AudioMixerProcessor::setStateInformation (const void* data, int size)
         ScopedLock sl (getCallbackLock());
         *masterVolume = (float) state.getProperty (tags::volume, 0.0);
         *masterMute = (bool) state.getProperty ("mute", false);
-        masterMonitor->nextGain.set (Decibels::decibelsToGain ((float) *masterVolume, (float) EL_FADER_MIN_DB));
-        masterMonitor->gain.set (masterMonitor->nextGain.get());
-        masterMonitor->nextMute.set (*masterMute ? 1 : 0);
-        masterMonitor->muted.set (masterMonitor->nextMute.get());
+        masterMonitor->clearRequests();
+        masterMonitor->gain.set (Decibels::decibelsToGain ((float) *masterVolume, (float) EL_FADER_MIN_DB));
+        masterMonitor->muted.set (*masterMute ? 1 : 0);
         tracks.swapWith (newTracks);
         numTracks = tracks.size();
     }
