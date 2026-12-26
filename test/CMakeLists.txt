@@ -16,6 +16,34 @@ target_compile_definitions(test_element
         EL_TEST_SOURCE_ROOT="${CMAKE_SOURCE_DIR}"
         EL_TEST_SCANNER_EXE_PATH="$<TARGET_FILE:element_app>")
 
+# A minimal CLAP instrument, for tests of the CLAP host.
+add_library(el_test_clap MODULE fixture/testclap.c)
+target_include_directories(el_test_clap PRIVATE
+    "${PROJECT_SOURCE_DIR}/deps/clap-juce-extensions/clap-libs/clap/include")
+set(_test_clap "${CMAKE_CURRENT_BINARY_DIR}/clap/TestClap.clap")
+if(APPLE)
+    set_target_properties(el_test_clap PROPERTIES
+        PREFIX "" OUTPUT_NAME "TestClap" SUFFIX ""
+        LIBRARY_OUTPUT_DIRECTORY "$<1:${_test_clap}/Contents/MacOS>")
+    file(WRITE "${_test_clap}/Contents/Info.plist"
+"<?xml version=\"1.0\" encoding=\"UTF-8\"?>
+<plist version=\"1.0\">
+<dict>
+    <key>CFBundleExecutable</key><string>TestClap</string>
+    <key>CFBundleIdentifier</key><string>net.kushview.test.clap</string>
+    <key>CFBundlePackageType</key><string>BNDL</string>
+</dict>
+</plist>
+")
+else()
+    set_target_properties(el_test_clap PROPERTIES
+        PREFIX "" OUTPUT_NAME "TestClap" SUFFIX ".clap"
+        LIBRARY_OUTPUT_DIRECTORY "$<1:${CMAKE_CURRENT_BINARY_DIR}/clap>")
+endif()
+add_dependencies(test_element el_test_clap)
+target_compile_definitions(test_element PRIVATE EL_TEST_CLAP="${_test_clap}")
+add_test(NAME "ClapTests" COMMAND test_element --run_test=ClapTests)
+
 # Deliberately misbehaving "plugins" for PluginScannerTests: modules that
 # crash or hang on load, laid out as VST3s so the scanner worker loads them.
 # Opt-in at runtime via EL_TEST_SCANNER_INTEGRATION=1. The $<1:...> generator

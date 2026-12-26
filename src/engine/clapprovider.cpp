@@ -1117,13 +1117,14 @@ public:
         // std::cout << "[param] send: " << ev.value << std::endl;
     }
 
-    float getDefaultValue() const override { return static_cast<float> (_info.default_value); }
+    float getDefaultValue() const override { return static_cast<float> (_range.convertTo0to1 (_info.default_value)); }
 
     float getValueForText (const juce::String& text) const override
     {
         double val { 0.0 };
-        _params->text_to_value (_plugin, _info.id, text.toRawUTF8(), &val);
-        return static_cast<float> (val);
+        if (! _params->text_to_value (_plugin, _info.id, text.toRawUTF8(), &val))
+            return getValue();
+        return static_cast<float> (_range.convertTo0to1 (_range.snapToLegalValue (val)));
     }
 
     juce::String getText (float normalisedValue, int maxLen) const override
