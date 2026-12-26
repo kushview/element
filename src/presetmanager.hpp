@@ -65,15 +65,24 @@ public:
             auto item = std::make_unique<PresetInfo>();
             item->file = file.getFullPathName().toStdString();
 
-            // Only the root element's attributes are needed here, so for XML
+            // Only the attributes of the node are needed here, so for XML
             // presets skip materializing the node state as a ValueTree.
             if (auto xml = juce::XmlDocument::parse (file))
             {
+                // Saved presets wrap the node, see Node::savePresetTo. As in Node::parse,
+                // these are named after their file unless the preset has its own name.
+                const juce::XmlElement* node = xml.get();
                 if (! xml->hasTagName (types::Node.toString()))
-                    continue;
+                {
+                    node = xml->getChildByName (types::Node.toString());
+                    if (node == nullptr)
+                        node = xml->getChildByName (tags::node.toString());
+                    if (node == nullptr)
+                        continue;
+                }
                 item->name = xml->getStringAttribute (tags::name.toString()).toStdString();
-                item->format = xml->getStringAttribute (tags::format.toString()).toStdString();
-                item->ID = xml->getStringAttribute (tags::identifier.toString()).toStdString();
+                item->format = node->getStringAttribute (tags::format.toString()).toStdString();
+                item->ID = node->getStringAttribute (tags::identifier.toString()).toStdString();
             }
             else
             {
