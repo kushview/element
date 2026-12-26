@@ -4,6 +4,7 @@
 #include <element/juce/audio_devices.hpp>
 
 #include <element/context.hpp>
+#include <element/engine.hpp>
 #include <element/session.hpp>
 #include <element/signals.hpp>
 #include <element/ui.hpp>
@@ -308,6 +309,15 @@ void MappingService::activate()
             if (auto* gui = sibling<GuiService>())
                 gui->stabilizeViews();
         });
+
+    // Bindings hold on to processors, which are replaced when undo restores a node.
+    if (auto* engine = sibling<EngineService>())
+    {
+        const auto rebuild = [this] (const Node&) { context().mapping().rebuildBindings (context().session()); };
+        nodeRemovedConnection = engine->sigNodeRemoved.connect (rebuild);
+        nodeRestoredConnection = engine->sigNodeRestored.connect (rebuild);
+    }
+
     if (auto* sessions = sibling<SessionService>())
         sessionLoadedConnection = sessions->sigSessionLoaded.connect ([this] { syncDeviceNames(); });
 
@@ -324,6 +334,8 @@ void MappingService::deactivate()
     capturedParamConnection.disconnect();
     devicesChangedConnection.disconnect();
     sessionLoadedConnection.disconnect();
+    nodeRemovedConnection.disconnect();
+    nodeRestoredConnection.disconnect();
     tempoTapConnection.disconnect();
     transportActionConnection.disconnect();
 }

@@ -79,6 +79,8 @@ private:
     SignalConnection capturedParamConnection;
     SignalConnection devicesChangedConnection;
     SignalConnection sessionLoadedConnection;
+    SignalConnection nodeRemovedConnection;
+    SignalConnection nodeRestoredConnection;
     SignalConnection tempoTapConnection;
     SignalConnection transportActionConnection;
     void onControlCaptured();

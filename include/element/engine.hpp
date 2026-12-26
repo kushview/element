@@ -140,6 +140,10 @@ public:
 
     Signal<void (const Node&)> sigNodeRemoved;
 
+    /** Emitted after a node with existing data, such as one restored by undo,
+        is added to a graph. */
+    Signal<void (const Node&)> sigNodeRestored;
+
 private:
     friend struct RootGraphHolder;
     class RootGraphs;
