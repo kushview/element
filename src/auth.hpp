@@ -53,6 +53,9 @@ struct TokenResponse
     juce::String userEmail;
     juce::String error;
 
+    /** True if the server answered that the credentials are not valid. */
+    bool rejected { false };
+
     /** Entitlement: whether the user has access to preview update builds. */
     bool previewUpdates { false };
 };
@@ -126,6 +129,16 @@ void revokeRefreshToken (const juce::String& refreshToken);
 	@return The signed URL string, or empty on failure
  */
 juce::String fetchSignedAppcastUrl (const juce::String& accessToken);
+
+/** Applies the result of refreshing the stored token.
+
+	Stores the new tokens, or signs out if the server rejected the stored one.
+	Any other failure, such as having no connection, keeps the current sign-in.
+
+	@param settings Application settings that hold the credentials
+	@param response Result of refreshAccessToken
+ */
+void applyRefreshResponse (element::Settings& settings, const TokenResponse& response);
 
 /** Attempts to restore auth state on startup using a stored refresh token.
 
