@@ -146,6 +146,9 @@ protected:
     float fontSize = 15.f;
     int lastProgram = -1;
 
+    /** Rebuilds the lookup table used while rendering from the entries. */
+    void updateProgramMap();
+
     inline void refreshPorts() override
     {
         if (createdPorts)

@@ -28,6 +28,7 @@
 
 ### Fixed
 - Freeze on Windows when an ASIO audio interface is disconnected. Reconnection is now driven by system hardware notifications instead of repeatedly probing the driver.
+- MIDI Program Map and MIDI Set List: the old input program stayed mapped after editing an entry (#1241).
 - Blocks embedded in the graph return to their embedded state when the plugin window is closed.
 - MIDI Monitor note names displayed two octaves too high.
 - MIDI Monitor logged Start/Stop/Continue messages twice.

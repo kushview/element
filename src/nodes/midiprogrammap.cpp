@@ -25,14 +25,16 @@ void MidiProgramMapNode::clear()
 void MidiProgramMapNode::prepareToRender (double sampleRate, int maxBufferSize)
 {
     ignoreUnused (sampleRate, maxBufferSize);
+    updateProgramMap();
+}
 
-    {
-        ScopedLock sl (lock);
-        for (int i = 0; i < 128; ++i)
-            programMap[i] = -1;
-        for (const auto* const entry : entries)
-            programMap[entry->in] = entry->out;
-    }
+void MidiProgramMapNode::updateProgramMap()
+{
+    ScopedLock sl (lock);
+    for (int i = 0; i < 128; ++i)
+        programMap[i] = -1;
+    for (const auto* const entry : entries)
+        programMap[entry->in] = entry->out;
 }
 
 void MidiProgramMapNode::releaseResources() {}
@@ -142,8 +144,7 @@ void MidiProgramMapNode::editProgramEntry (int index, const String& name, int in
         entry->name = name.isNotEmpty() ? name : entry->name;
         entry->in = inProgram;
         entry->out = outProgram;
-        ScopedLock sl (lock);
-        programMap[entry->in] = entry->out;
+        updateProgramMap();
         sendChangeMessage();
     }
 }
@@ -155,8 +156,7 @@ void MidiProgramMapNode::removeProgramEntry (int index)
     {
         entries.remove (index, false);
         deleter.reset (entry);
-        ScopedLock sl (lock);
-        programMap[entry->in] = -1;
+        updateProgramMap();
         sendChangeMessage();
     }
 }
