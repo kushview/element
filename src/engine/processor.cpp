@@ -814,11 +814,6 @@ ValueTree Processor::createPortsData() const
     return portList;
 }
 
-void Processor::resetPorts()
-{
-    refreshPorts();
-}
-
 GraphNode* Processor::getParentGraph() const { return parent; }
 
 void Processor::setParentGraph (GraphNode* const graph)
@@ -932,52 +927,65 @@ struct ChannelConnectionMap
     uint32 otherNodePort;
 };
 
-void Processor::PortResetter::handleAsyncUpdate()
+void Processor::resetPorts()
 {
-    auto* const graph = node.getParentGraph();
+    auto* const graph = getParentGraph();
 
     OwnedArray<ChannelConnectionMap> sources, destinations;
     if (graph != nullptr)
     {
-        // Cache existing connections by channel.
+        // Cache existing connections by channel, and remove them: the same port
+        // may be a different channel later.
         for (int i = graph->getNumConnections(); --i >= 0;)
         {
             const auto* const c = graph->getConnection (i);
-            if (c->destNode == node.nodeId)
+            if (c->destNode == nodeId)
             {
                 auto* m = sources.add (new ChannelConnectionMap());
-                m->type = node.getPortType (c->destPort);
-                m->channel = node.getChannelPort (c->destPort);
+                m->type = getPortType (c->destPort);
+                m->channel = getChannelPort (c->destPort);
                 m->otherNodeId = c->sourceNode;
                 m->otherNodePort = c->sourcePort;
             }
-            else if (c->sourceNode == node.nodeId)
+            else if (c->sourceNode == nodeId)
             {
                 auto* d = destinations.add (new ChannelConnectionMap());
-                d->type = node.getPortType (c->sourcePort);
-                d->channel = node.getChannelPort (c->sourcePort);
+                d->type = getPortType (c->sourcePort);
+                d->channel = getChannelPort (c->sourcePort);
                 d->otherNodeId = c->destNode;
                 d->otherNodePort = c->destPort;
             }
+            else
+            {
+                continue;
+            }
+
+            graph->removeConnection (i);
         }
     }
 
-    node.refreshPorts();
+    refreshPorts();
 
     if (graph != nullptr)
     {
         // Re-apply connections by channel
         for (const auto* ccs : sources)
         {
-            graph->addConnection (ccs->otherNodeId, ccs->otherNodePort, node.nodeId, node.getPortForChannel (ccs->type, ccs->channel, true));
+            graph->addConnection (ccs->otherNodeId, ccs->otherNodePort, nodeId, getPortForChannel (ccs->type, ccs->channel, true));
         }
 
         for (const auto* dss : destinations)
         {
-            graph->addConnection (node.nodeId, node.getPortForChannel (dss->type, dss->channel, false), dss->otherNodeId, dss->otherNodePort);
+            graph->addConnection (nodeId, getPortForChannel (dss->type, dss->channel, false), dss->otherNodeId, dss->otherNodePort);
         }
-        graph->removeIllegalConnections();
     }
+}
+
+void Processor::PortResetter::handleAsyncUpdate()
+{
+    node.resetPorts();
+    if (auto* const graph = node.getParentGraph())
+        graph->removeIllegalConnections();
 
     // notify others
     node.portsChanged();

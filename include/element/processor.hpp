@@ -200,6 +200,10 @@ public:
     //==========================================================================
     virtual void refreshPorts() {}
 
+    /** Refreshes the ports, and moves the connections in the parent graph to
+        the ports that have the same channels now. */
+    void resetPorts();
+
     //==========================================================================
     /** Returns true if the underyling processor is a SubGraph or Graph */
     bool isGraph() const noexcept;
@@ -618,7 +622,6 @@ private:
     void setParentGraph (GraphNode*);
     void prepare (double sampleRate, int blockSize, GraphNode*, bool willBeEnabled = false);
     void unprepare();
-    void resetPorts();
 
     std::unique_ptr<Oversampler<float>> oversampler;
     int osPow = 0;
