@@ -1139,7 +1139,7 @@ void EngineService::replace (const Node& node, const PluginDescription& desc)
     if (auto* ctl = graphs->findGraphManagerFor (graph))
     {
         double x = 0.0, y = 0.0;
-        node.getPosition (x, y);
+        node.getRelativePosition (x, y);
         const auto oldNodeId = node.getNodeId();
         const auto wasWindowOpen = (bool) node.getProperty ("windowVisible");
         const auto nodeId = ctl->addNode (&desc, x, y);
@@ -1177,9 +1177,10 @@ void EngineService::replace (const Node& node, const PluginDescription& desc)
             }
 
             auto newNode (ctl->getNodeModelForId (nodeId));
-            newNode.setPosition (x, y); // TODO: GraphManager should handle these
-            newNode.setProperty ("windowX", (int) node.getProperty ("windowX"))
-                .setProperty ("windowY", (int) node.getProperty ("windowY"));
+            // TODO: GraphManager should handle these
+            for (const auto& property : { tags::x, tags::y, tags::windowX, tags::windowY })
+                if (node.hasProperty (property))
+                    newNode.setProperty (property, node.getProperty (property));
 
             removeNode (node);
             if (wasWindowOpen)
