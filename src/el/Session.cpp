@@ -38,7 +38,7 @@ int luaopen_el_Session (lua_State* L)
         // @within Attributes
         "name", sol::property (
             [](Session& self) { return self.getName().toStdString(); },
-            [](Session& self, const char* name) { self.setName (name); }
+            [](Session& self, const char* name) { self.setName (String::fromUTF8 (name)); }
         ),
 
         /// The session's current tempo.
