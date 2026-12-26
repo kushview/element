@@ -207,8 +207,9 @@ ScriptNodeEditor::ScriptNodeEditor (ScriptingEngine& scripts, const Node& node)
     setOpaque (true);
 
     // FIXME: this should happen once with the rest of Lua Bindings
-    static std::once_flag bindControlPortFlag {};
-    std::call_once (bindControlPortFlag, [this]() {
+    // Each context has its own Lua state, so check the state itself.
+    if (! state["ControlPort"].valid())
+    {
         auto M = state.new_usertype<ScriptNodeControlPort> (
             // clang-format off
             "ControlPort",
@@ -220,7 +221,7 @@ ScriptNodeEditor::ScriptNodeEditor (ScriptingEngine& scripts, const Node& node)
             "changed", sol::property (&ScriptNodeControlPort::getChangedFunction, &ScriptNodeControlPort::setChangedFunction)
             // clang-format on
         );
-    });
+    }
 
     lua = getNodeObjectOfType<ScriptNode>();
     jassert (lua);
