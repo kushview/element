@@ -66,6 +66,7 @@ add_test(NAME "BusesLayoutTests" COMMAND test_element --run_test=BusesLayoutTest
 add_test(NAME "CrashLogTests" COMMAND test_element --run_test=CrashLogTests)
 add_test(NAME "ConsoleTests" COMMAND test_element --run_test=ConsoleTests)
 add_test(NAME "JuceIntegrationTests" COMMAND test_element --run_test=JuceIntegrationTests)
+add_test(NAME "ReplaceNodeTests" COMMAND test_element --run_test=ReplaceNodeTests)
 add_test(NAME "DataPathTests" COMMAND test_element --run_test=DataPathTests)
 add_test(NAME "DeviceMonitorTests" COMMAND test_element --run_test=DeviceMonitorTests)
 add_test(NAME "DSPScriptTest" COMMAND test_element --run_test=DSPScriptTest)
