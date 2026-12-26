@@ -4,6 +4,9 @@
 #include <boost/test/unit_test.hpp>
 
 #include <element/context.hpp>
+#include <element/node.h>
+#include <element/nodefactory.hpp>
+#include <element/plugins.hpp>
 
 #include <lv2/atom/atom.h>
 #include <lv2/midi/midi.h>
@@ -72,6 +75,46 @@ BOOST_AUTO_TEST_CASE (Connections)
         BOOST_REQUIRE_EQUAL (graph.getNumNodes(), 0);
     }
     graph.clear();
+}
+
+BOOST_AUTO_TEST_CASE (InactiveNodeSendsNoOldMidi)
+{
+    // The MIDI buffer of a node without MIDI inputs may hold the events of another node
+
+    auto& factory = element::test::context()->plugins().getNodeFactory();
+    for (const bool disabled : { false, true }) {
+        PreparedGraph fix;
+        GraphNode& graph = fix.graph;
+
+        auto* generator = new MidiGeneratorNode();
+        generator->addEvent (MidiMessage::noteOn (1, 60, 1.f));
+        auto* generatorOut = new MidiCaptureNode();
+        ProcessorPtr device = factory.instantiate (EL_NODE_ID_MIDI_INPUT_DEVICE);
+        BOOST_REQUIRE (device != nullptr);
+        auto* deviceOut = new MidiCaptureNode();
+
+        graph.addNode (generator);
+        graph.addNode (generatorOut);
+        graph.addNode (new TestNode (0, 0, 0, 0)); // the generator's buffer is free after this one
+        graph.addNode (device.get());
+        graph.addNode (deviceOut);
+        BOOST_REQUIRE (graph.connectChannels (PortType::Midi, generator->nodeId, 0, generatorOut->nodeId, 0));
+        BOOST_REQUIRE (graph.connectChannels (PortType::Midi, device->nodeId, 0, deviceOut->nodeId, 0));
+
+        if (disabled)
+            device->setEnabled (false);
+        else
+            device->suspendProcessing (true);
+        graph.rebuild();
+
+        AudioSampleBuffer audio (2, 512);
+        MidiBuffer midi;
+        RenderContext rc (audio, audio, midi, 512);
+        graph.render (rc);
+
+        BOOST_CHECK_GT (generatorOut->getEventCount(), 0);
+        BOOST_CHECK_EQUAL (deviceOut->getEventCount(), 0);
+    }
 }
 
 BOOST_AUTO_TEST_CASE (AddRemove)
