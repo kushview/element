@@ -115,11 +115,15 @@ public:
     /// Called when the mouse is double clicked.
     // @function Widget:mouseWheelMove
     // @tparam el.MouseEvent ev The event to process
-    // @tparam mixed details Wheel info to process
+    // @tparam table details Wheel info to process: the numbers deltaX and deltaY,
+    // and the booleans isReversed, isSmooth and isInertial
     void mouseWheelMove (const juce::MouseEvent& ev, const juce::MouseWheelDetails& details)
     {
         if (sol::safe_function f = widget["mouseWheelMove"])
-            f (widget, ev, details);
+        {
+            sol::state_view L (widget.lua_state());
+            f (widget, ev, L.create_table_with ("deltaX", details.deltaX, "deltaY", details.deltaY, "isReversed", details.isReversed, "isSmooth", details.isSmooth, "isInertial", details.isInertial));
+        }
     }
 
     /// Called when the mouse is double clicked.
