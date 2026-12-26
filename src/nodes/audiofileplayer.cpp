@@ -414,7 +414,7 @@ AudioFilePlayerNode::AudioFilePlayerNode()
     addLegacyParameter (volume = new AudioParameterFloat (juce::ParameterID ("volume", 1), "Volume", -60.f, 12.f, 0.f));
     addLegacyParameter (looping = new AudioParameterBool (juce::ParameterID ("loop", 1), "Loop", false));
 
-    // Needed before prepareToPlay: state restore opens the file.
+    // Kept for the lifetime of the node: files can be opened at any time.
     formats.registerBasicFormats();
 
     for (auto* const param : getParameters())
@@ -525,7 +525,6 @@ void AudioFilePlayerNode::releaseResources()
     player.stop();
     player.releaseResources();
     player.setSource (nullptr);
-    formats.clearFormats();
     thread.stopThread (14);
 }
 
