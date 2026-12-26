@@ -180,6 +180,7 @@ private:
     bool loadSessionOnPrepare = false;
 
     bool forceZeroLatency = false;
+    bool perfParamsPending = false;
 
     class AsyncPrepare : public juce::AsyncUpdater
     {
@@ -215,6 +216,9 @@ private:
     friend class AsyncUpdater;
     void handleAsyncUpdate() override;
     void reloadEngine();
+
+    /** Stores the node and parameter that each performance parameter controls in the session. */
+    void savePerformanceParameters();
 
     int calculateLatencySamples() const;
     static BusesProperties createDefaultBuses (Variant variant, int numAux);

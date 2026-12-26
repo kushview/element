@@ -102,7 +102,7 @@ void PerformanceParameter::bindToNode (const Node& newNode, int newParam)
         node = newNodeObj;
         processor = (node != nullptr) ? node->getAudioProcessor() : nullptr;
         parameter = nullptr;
-        if (isPositiveAndBelow (parameterIdx, node->getParameters().size()))
+        if (node != nullptr && isPositiveAndBelow (parameterIdx, node->getParameters().size()))
             parameter = node->getParameters()[parameterIdx];
     }
 
@@ -502,6 +502,12 @@ void PluginProcessor::reloadEngine()
 
     auto session = context->session();
     session->saveGraphState();
+
+    // The nodes are about to be replaced, so the parameters must be bound again.
+    savePerformanceParameters();
+    for (auto* const param : perfparams)
+        param->clearNode();
+
     engine->releaseExternalResources();
     engine->prepareExternalPlayback (sampleRate, bufferSize, getTotalNumInputChannels(), getTotalNumOutputChannels());
     updateLatencySamples();
@@ -587,6 +593,26 @@ AudioProcessorEditor* PluginProcessor::createEditor()
     return new PluginEditor (*this);
 }
 
+void PluginProcessor::savePerformanceParameters()
+{
+    // Don't overwrite restored assignments that haven't been applied yet.
+    if (perfParamsPending)
+        return;
+
+    auto ppData = context->session()->getValueTree().getOrCreateChildWithName ("perfParams", nullptr);
+    ppData.removeAllChildren (nullptr);
+    for (auto* const pp : perfparams)
+    {
+        if (! pp->haveNode())
+            continue;
+        ValueTree data ("perfParam");
+        data.setProperty (tags::index, pp->getParameterIndex(), nullptr)
+            .setProperty (tags::node, pp->getNode().getUuidString(), nullptr)
+            .setProperty (tags::parameter, pp->getBoundParameter(), nullptr);
+        ppData.appendChild (data, nullptr);
+    }
+}
+
 void PluginProcessor::getStateInformation (MemoryBlock& destData)
 {
     if (! controllerActive)
@@ -604,18 +630,7 @@ void PluginProcessor::getStateInformation (MemoryBlock& destData)
                 session->getValueTree().setProperty (
                     "pluginTransportPlaying", mon->playing.get(), nullptr);
 
-        auto ppData = session->getValueTree().getOrCreateChildWithName ("perfParams", nullptr);
-        ppData.removeAllChildren (nullptr);
-        for (auto* const pp : perfparams)
-        {
-            if (! pp->haveNode())
-                continue;
-            ValueTree data ("perfParam");
-            data.setProperty (tags::index, pp->getParameterIndex(), nullptr)
-                .setProperty (tags::node, pp->getNode().getUuidString(), nullptr)
-                .setProperty (tags::parameter, pp->getBoundParameter(), nullptr);
-            ppData.appendChild (data, nullptr);
-        }
+        savePerformanceParameters();
 
         if (auto xml = std::unique_ptr<XmlElement> (session->createXml()))
             copyXmlToBinary (*xml, destData);
@@ -687,6 +702,7 @@ void PluginProcessor::setStateInformation (const void* data, int sizeInBytes)
         session->forEach (setPluginMissingNodeProperties);
         for (auto* const param : perfparams)
             param->clearNode();
+        perfParamsPending = true;
     }
 
     triggerAsyncUpdate();
@@ -793,6 +809,7 @@ void PluginProcessor::handleAsyncUpdate()
         if (param != nullptr && node.isValid())
             param->bindToNode (node, parameter);
     }
+    perfParamsPending = false;
 
     sessionctl->sigSessionLoaded();
     onPerfParamsChanged();
