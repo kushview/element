@@ -656,6 +656,7 @@ void AudioFilePlayerNode::getStateInformation (juce::MemoryBlock& destData)
     state.setProperty ("audioFile", audioFile.getFullPathName(), nullptr)
         .setProperty ("playing", (bool) *playing, nullptr)
         .setProperty ("slave", (bool) *slave, nullptr)
+        .setProperty ("volume", (float) *volume, nullptr)
         .setProperty ("loop", (bool) *looping, nullptr)
         .setProperty ("midiStartStopContinue", midiStartStopContinue.get() == 1, nullptr);
 
@@ -675,6 +676,7 @@ void AudioFilePlayerNode::setStateInformation (const void* data, int sizeInBytes
             openFile (File (state["audioFile"].toString()));
         *playing = (bool) state.getProperty ("playing", false);
         *slave = (bool) state.getProperty ("slave", false);
+        *volume = (float) state.getProperty ("volume", (float) *volume);
         *looping = (bool) state.getProperty ("loop", true);
         midiStartStopContinue.set ((bool) state.getProperty ("midiStartStopContinue", false) ? 1 : 0);
         if (state.hasProperty ("watchDir"))
