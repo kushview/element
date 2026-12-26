@@ -950,24 +950,6 @@ void PluginListComponent::setLastSearchPath (PropertiesFile& properties, NodePro
 }
 
 // MARK: Scanner
-static StringArray scanAllFormats (PluginManager& p)
-{
-    const StringArray supported (Util::compiledAudioPluginFormats());
-    StringArray filtered;
-    filtered.add ("LV2");
-    filtered.add ("CLAP");
-    for (int i = 0; i < p.getAudioPluginFormats().getNumFormats(); ++i)
-    {
-        auto* f = p.getAudioPluginFormats().getFormat (i);
-        if (supported.contains (f->getName()))
-            filtered.add (f->getName());
-    }
-
-    filtered.removeDuplicates (false);
-    filtered.removeEmptyStrings();
-    return filtered;
-}
-
 void PluginListComponent::scanAll()
 {
     plugins.scanInternalPlugins();
@@ -976,7 +958,7 @@ void PluginListComponent::scanAll()
         plugins.saveUserPlugins (world->settings());
     currentScanner.reset (new Scanner (*this,
                                        plugins,
-                                       scanAllFormats (plugins),
+                                       plugins.getScannableFormats(),
                                        TRANS ("Scanning for plug-ins..."),
                                        TRANS ("Searching for all possible plug-in files...")));
 }
