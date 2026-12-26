@@ -32,7 +32,6 @@
 - MIDI Monitor note names displayed two octaves too high.
 - MIDI Monitor logged Start/Stop/Continue messages twice.
 - CLAP: plugin UIs displaying incorrectly on Linux.
-- MIDI mappings stopped working after deleting a node and undoing, and kept the deleted node in memory (#1260).
 - Windows: the file watcher spun at 100% CPU and could prevent a clean shutdown when unhandled file change notifications were delivered (e.g. by OneDrive).
 - A Lua error inside a Script node's `process` function terminated the application with no crash report. Errors now disable that script and are reported instead.
 - Enabled MIDI inputs and the default MIDI output were lost from settings across restarts, breaking external MIDI clock sync (#1181). MIDI settings are now saved when they change, remembered inputs whose device is unplugged are kept, and the plugin scanner and secondary instances no longer rewrite settings.
