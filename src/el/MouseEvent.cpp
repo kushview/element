@@ -26,7 +26,7 @@ int luaopen_el_MouseEvent (lua_State* L)
         /// Position as @{el.Point}.
         // @field MouseEvent.position
         "position", sol::readonly_property ([] (MouseEvent& self) {
-            return self.position.toFloat();
+            return self.position.toDouble();
         }),
 
         /// X position.
@@ -67,7 +67,7 @@ int luaopen_el_MouseEvent (lua_State* L)
 
         /// Get the mouse down x coord.
         // @function MouseEvent.mouseDownPosition
-        "mouseDownPosition", &MouseEvent::getMouseDownPosition,
+        "mouseDownPosition", [] (MouseEvent& self) { return self.getMouseDownPosition().toDouble(); },
 
         /// Distance from drag start.
         // @function MouseEvent.distanceFromDragStart
@@ -83,7 +83,7 @@ int luaopen_el_MouseEvent (lua_State* L)
 
         /// Difference between this position and when mouse was last pressed.
         // @function MouseEvent.offsetFromDragStart
-        "offsetFromDragStart", &MouseEvent::getOffsetFromDragStart,
+        "offsetFromDragStart", [] (MouseEvent& self) { return self.getOffsetFromDragStart().toDouble(); },
 
         /// True if has been dragged since down.
         // @function MouseEvent.mouseWasDraggedSinceMouseDown
@@ -127,7 +127,7 @@ int luaopen_el_MouseEvent (lua_State* L)
 
         /// Get the screen position Point
         // @function MouseEvent.screenPosition
-        "screenPosition", &MouseEvent::getScreenPosition,
+        "screenPosition", [] (MouseEvent& self) { return self.getScreenPosition().toDouble(); },
 
         /// Get the screen position X
         // @function MouseEvent.downScreenX
@@ -139,7 +139,7 @@ int luaopen_el_MouseEvent (lua_State* L)
 
         /// Get the screen position Point
         // @function MouseEvent.downScreenPosition
-        "downScreenPosition", &MouseEvent::getScreenPosition,
+        "downScreenPosition", [] (MouseEvent& self) { return self.getMouseDownScreenPosition().toDouble(); },
 
         /// True if a popup menu is expected.
         // @function MouseEvent.isMenu
@@ -172,6 +172,8 @@ int luaopen_el_MouseEvent (lua_State* L)
         /// True if the right button is down.
         // @function MouseEvent.isMenu
         "isRightButtonDown", [](MouseEvent& ev) -> bool { return ev.mods.isRightButtonDown(); });
+
+    lua.script ("require ('el.Point')");
 
     sol::stack::push (L, element::lua::removeAndClear (M, EL_TYPE_NAME_MOUSE_EVENT));
     return 1;
