@@ -88,6 +88,7 @@ add_test(NAME "MidiProgramMapTests" COMMAND test_element --run_test=MidiProgramM
 add_test(NAME "MidiProgramTests" COMMAND test_element --run_test=MidiProgramTests)
 add_test(NAME "MidiScriptTests" COMMAND test_element --run_test=MidiScriptTests)
 if (APPLE)
+add_test(NAME "MouseEventBindingTests" COMMAND test_element --run_test=MouseEventBindingTests)
     add_test(NAME "MidiOutputTests" COMMAND test_element --run_test=MidiOutputTests)
 endif()
 add_test(NAME "NodeFactoryTests" COMMAND test_element --run_test=NodeFactoryTests)
