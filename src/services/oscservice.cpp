@@ -26,6 +26,9 @@ struct CommandOSCListener final : juce::OSCReceiver::ListenerWithOSCAddress<>
 
     void oscMessageReceived (const juce::OSCMessage& message) override
     {
+        if (message.isEmpty())
+            return;
+
         const auto msg = message[0];
         if (! msg.isString())
             return;
@@ -51,6 +54,9 @@ struct EngineOSCListener final : OSCReceiver::ListenerWithOSCAddress<>
 
     void oscMessageReceived (const juce::OSCMessage& message) override
     {
+        if (message.isEmpty())
+            return;
+
         const auto slug = message[0];
         if (! slug.isString())
             return;
