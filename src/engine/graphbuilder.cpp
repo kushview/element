@@ -551,6 +551,14 @@ void GraphBuilder::createRenderingOpsForNode (Processor* const node,
     Array<int> channelsToUse[PortType::Unknown];
     int maxLatency = getInputLatency (node->nodeId);
 
+    // Counted once: nodes may have thousands of control ports.
+    uint32 numInsByType[PortType::Unknown], numOutsByType[PortType::Unknown];
+    for (int type = 0; type < PortType::Unknown; ++type)
+    {
+        numInsByType[type] = (uint32) node->getNumPorts (PortType (type), true);
+        numOutsByType[type] = (uint32) node->getNumPorts (PortType (type), false);
+    }
+
     const uint32 numPorts (node->getNumPorts());
     for (uint32 port = 0; port < numPorts; ++port)
     {
@@ -558,8 +566,8 @@ void GraphBuilder::createRenderingOpsForNode (Processor* const node,
         if (portType != PortType::Audio && portType != PortType::Midi && portType != PortType::Control)
             continue;
 
-        const uint32 numIns = node->getNumPorts (portType, true);
-        const uint32 numOuts = node->getNumPorts (portType, false);
+        const uint32 numIns = numInsByType[portType.id()];
+        const uint32 numOuts = numOutsByType[portType.id()];
 
         // Outputs only need a buffer if the channel index is greater
         // than or equal to the total inputs of the same port type

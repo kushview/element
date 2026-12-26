@@ -53,4 +53,21 @@ BOOST_AUTO_TEST_CASE (Types)
     BOOST_REQUIRE (ports.getType (17) == (int) midiType);
 }
 
+BOOST_AUTO_TEST_CASE (FindsPortsWithGapsInIndexes)
+{
+    element::PortList ports;
+    ports.add (PortType::Midi, 5, 0, "midi_in", "MIDI", true);
+    ports.add (PortType::Audio, 0, 0, "audio_in", "In", true);
+    ports.add (PortType::Audio, 2, 0, "audio_out", "Out", false);
+
+    BOOST_CHECK_EQUAL (ports.getType (0), (int) PortType::Audio);
+    BOOST_CHECK (ports.isInput (0));
+    BOOST_CHECK_EQUAL (ports.getType (2), (int) PortType::Audio);
+    BOOST_CHECK (! ports.isInput (2, true));
+    BOOST_CHECK_EQUAL (ports.getType (5), (int) PortType::Midi);
+
+    for (const int missing : { -1, 1, 3, 6 })
+        BOOST_CHECK_EQUAL (ports.getType (missing), (int) PortType::Unknown);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

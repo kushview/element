@@ -490,6 +490,11 @@ private:
 
     inline PortDescription* findByIndexInternal (int index) const
     {
+        // Ports are sorted, so without gaps the port is at its own index.
+        if (auto* const port = ports[index])
+            if (port->index == index)
+                return port;
+
         for (auto* port : ports)
             if (port->index == index)
                 return port;
