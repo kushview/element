@@ -80,7 +80,7 @@ bool ScriptLoader::load (const String& buffer)
 
     try
     {
-        loaded = view.load_buffer (buffer.toRawUTF8(), (size_t) buffer.length(), chunk);
+        loaded = view.load_buffer (buffer.toRawUTF8(), buffer.getNumBytesAsUTF8(), chunk);
         if (loaded.status() != sol::load_status::ok)
         {
             sol::error err = loaded;
