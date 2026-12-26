@@ -189,4 +189,63 @@ BOOST_AUTO_TEST_CASE (MidiCCProcess)
     }
 }
 
+//=============================================================================
+// MTC generator: while playing, sends each quarter frame once and on time, also
+// when the blocks are shorter than the size given to prepare.
+BOOST_AUTO_TEST_CASE (MtcGeneratorQuarterFrames)
+{
+    struct Playhead : public AudioPlayHead
+    {
+        Optional<PositionInfo> getPosition() const override
+        {
+            PositionInfo info;
+            info.setIsPlaying (true);
+            info.setTimeInSamples (position);
+            return info;
+        }
+
+        int64 position = 0;
+    };
+
+    LuaFixture fix;
+
+    ScriptLoader loader (fix.luaState());
+    loader.load (presetScript ("mtc_generator.lua"));
+    BOOST_REQUIRE_MESSAGE (! loader.hasError(), loader.getErrorMessage().toStdString());
+
+    sol::table tbl = loader.call();
+    DSPScript dsp (tbl);
+    BOOST_REQUIRE_MESSAGE (dsp.isValid(), "Could not instantiate mtc_generator.lua");
+
+    Playhead playhead;
+    dsp.setPlayHead (&playhead);
+    dsp.prepare (48000.0, 1024);
+
+    // At 24 fps and 48 kHz there is a quarter frame every 500 samples.
+    constexpr int samplesPerQuarterFrame = 500;
+
+    for (const int blockSize : { 1024, 250 })
+    {
+        AudioSampleBuffer audio (1, blockSize);
+        int count = 0;
+
+        for (playhead.position = 0; playhead.position < 128000; playhead.position += blockSize)
+        {
+            MidiBuffer buffer;
+            MidiPipe pipe (buffer);
+            dsp.process (audio, pipe);
+
+            for (const auto meta : buffer)
+            {
+                BOOST_REQUIRE_EQUAL (playhead.position + meta.samplePosition, count * samplesPerQuarterFrame);
+                BOOST_REQUIRE (meta.getMessage().isQuarterFrame());
+                BOOST_REQUIRE_EQUAL (meta.getMessage().getQuarterFrameSequenceNumber(), count % 8);
+                ++count;
+            }
+        }
+
+        BOOST_CHECK_EQUAL (count, 128000 / samplesPerQuarterFrame);
+    }
+}
+
 BOOST_AUTO_TEST_SUITE_END()

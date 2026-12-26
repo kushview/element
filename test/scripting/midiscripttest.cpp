@@ -349,6 +349,12 @@ BOOST_DATA_TEST_CASE (
           .expectedRelativeSampleFrame = 0,
           .expectedNumberOfMessagesToSent = 2 },
 
+        // --- a message exactly at the end of the block belongs to the next one ---
+        { .luaMethodCall = "return midi.quarterframetransport(0, 500, 48000, 24, 1)",
+          .juceCounterpart = noMessage,
+          .expectedRelativeSampleFrame = 0,
+          .expectedNumberOfMessagesToSent = 1 },
+
         // --- seconds at t=0 (seq 2-3, includes no-message case) ---
         { .luaMethodCall = "return midi.quarterframetransport(512, 512, 44100, 24, 0)",
           .juceCounterpart = []() -> juce::MidiMessage {
