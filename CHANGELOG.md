@@ -29,6 +29,7 @@
 ### Fixed
 - Freeze on Windows when an ASIO audio interface is disconnected. Reconnection is now driven by system hardware notifications instead of repeatedly probing the driver.
 - Blocks embedded in the graph return to their embedded state when the plugin window is closed.
+- Graph editor: a block kept its old ports when a node's ports changed but the number of visible inputs and outputs did not, for example when switching Script node presets, so the ports could not be connected (#1192).
 - MIDI Monitor note names displayed two octaves too high.
 - MIDI Monitor logged Start/Stop/Continue messages twice.
 - CLAP: plugin UIs displaying incorrectly on Linux.
