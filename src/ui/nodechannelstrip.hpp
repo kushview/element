@@ -117,24 +117,12 @@ public:
         if (ProcessorPtr ptr = node.getObject())
         {
             const int startChannel = jmax (0, channelBox.getSelectedId() - 1);
-            if (ptr->getNumAudioOutputs() == 1)
+            const bool showInputs = isAudioOutNode || isMonitoringInputs();
+            const bool mono = 1 == (showInputs ? ptr->getNumAudioInputs() : ptr->getNumAudioOutputs());
+            for (int c = 0; c < 2; ++c)
             {
-                if (isAudioOutNode)
-                    for (int c = 0; c < 2; ++c)
-                        meter.setValue (c, ptr->getInputRMS (startChannel));
-                else
-                    for (int c = 0; c < 2; ++c)
-                        meter.setValue (c, ptr->getOutputRMS (startChannel));
-            }
-            else
-            {
-                const int endChannel = startChannel + 2;
-                if (isAudioOutNode || isMonitoringInputs())
-                    for (int c = startChannel; c < endChannel; ++c)
-                        meter.setValue (c - startChannel, ptr->getInputRMS (c));
-                else
-                    for (int c = startChannel; c < endChannel; ++c)
-                        meter.setValue (c - startChannel, ptr->getOutputRMS (c));
+                const int channel = mono ? startChannel : startChannel + c;
+                meter.setValue (c, showInputs ? ptr->getInputRMS (channel) : ptr->getOutputRMS (channel));
             }
 
             const auto cv = getCurrentVolume();
