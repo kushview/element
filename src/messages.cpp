@@ -12,6 +12,17 @@ using namespace juce;
 
 namespace element {
 
+/** Returns the graph as it is in the session now.
+
+    Undoing the removal of a nested graph adds a copy of it, so the reference an older
+    action holds may no longer be part of the session.
+*/
+static Node findCurrentGraph (Services& app, const Node& graph)
+{
+    const auto current = app.context().session()->findNodeById (graph.getUuid());
+    return current.isGraph() ? current : graph;
+}
+
 class AddPluginAction : public juce::UndoableAction
 {
 public:
@@ -22,6 +33,7 @@ public:
     bool perform() override
     {
         addedNode = Node();
+        graph = findCurrentGraph (app, graph);
         if (auto* ec = app.find<EngineService>())
             if (graph.isGraph())
                 addedNode = addPlugin (*ec);
@@ -36,14 +48,14 @@ public:
             addedNode.getRelativePosition (x, y);
         havePosition = true;
         if (auto* ec = app.find<EngineService>())
-            ec->removeNode (addedNode);
+            ec->removeNode (addedNode.getUuid());
         addedNode = Node();
         return true;
     }
 
 private:
     Services& app;
-    const Node graph;
+    Node graph;
     const PluginDescription description;
     const ConnectionBuilder builder;
     const bool verified = true;
@@ -85,6 +97,7 @@ public:
     {
         auto& ec = *app.find<EngineService>();
         bool handled = true;
+        targetGraph = findCurrentGraph (app, targetGraph);
 
         const Node newNode (nodeData, false);
         auto createdNode (ec.addNode (newNode, targetGraph, builder));
@@ -99,7 +112,7 @@ public:
 private:
     Services& app;
     juce::ValueTree nodeData;
-    const Node targetGraph;
+    Node targetGraph;
     const juce::Uuid nodeUuid;
     ConnectionBuilder builder;
     juce::OwnedArray<Arc> arcs;
@@ -125,7 +138,7 @@ public:
         if (! graph.isValid())
             ec.addConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort);
         else
-            ec.addConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort, graph);
+            ec.addConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort, findCurrentGraph (app, graph));
         return true;
     }
 
@@ -135,7 +148,7 @@ public:
         if (! graph.isValid())
             ec.removeConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort);
         else
-            ec.removeConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort, graph);
+            ec.removeConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort, findCurrentGraph (app, graph));
         return true;
     }
 
@@ -159,7 +172,7 @@ public:
         if (! graph.isValid())
             ec.removeConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort);
         else
-            ec.removeConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort, graph);
+            ec.removeConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort, findCurrentGraph (app, graph));
         return true;
     }
 
@@ -169,7 +182,7 @@ public:
         if (! graph.isValid())
             ec.addConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort);
         else
-            ec.addConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort, graph);
+            ec.addConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort, findCurrentGraph (app, graph));
         return true;
     }
 

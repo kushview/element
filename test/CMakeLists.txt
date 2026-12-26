@@ -102,6 +102,7 @@ add_test(NAME "PresetScriptsTest" COMMAND test_element --run_test=PresetScriptsT
 add_test(NAME "PortTypeTests" COMMAND test_element --run_test=PortTypeTests)
 add_test(NAME "RootGraphTests" COMMAND test_element --run_test=RootGraphTests)
 add_test(NAME "ScriptNodeTests" COMMAND test_element --run_test=ScriptNodeTests)
+add_test(NAME "UndoInRestoredGraphTests" COMMAND test_element --run_test=UndoInRestoredGraphTests)
 add_test(NAME "ScriptInfoTest" COMMAND test_element --run_test=ScriptInfoTest)
 add_test(NAME "ScriptLoaderTest" COMMAND test_element --run_test=ScriptLoaderTest)
 add_test(NAME "ScriptManagerTest" COMMAND test_element --run_test=ScriptManagerTest)
