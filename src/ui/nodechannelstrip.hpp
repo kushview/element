@@ -21,6 +21,8 @@ class NodeChannelStripComponent : public Component,
                                   private Value::Listener
 {
 public:
+    static constexpr int nodeNameHeight = 22;
+
     std::function<void()> onNodeChanged;
     NodeChannelStripComponent (GuiService& g, bool handleNodeSelected = true)
         : gui (g), listenForNodeSelected (handleNodeSelected)
@@ -93,7 +95,15 @@ public:
     void resized() override
     {
         auto r (getLocalBounds());
-        nodeName.setBounds (r.removeFromTop (22).reduced (2));
+        if (nodeName.isVisible())
+            nodeName.setBounds (r.removeFromTop (nodeNameHeight).reduced (2));
+
+        if (! useFlowBox && ! useChannelBox)
+        {
+            channelStrip.setBounds (r);
+            return;
+        }
+
         r.removeFromTop (10); // padding between strip title and IO boxes
 
         auto r2 = r.removeFromBottom (jmin (268, r.getHeight()));
@@ -183,6 +193,16 @@ public:
     {
         nodeName.setEditable (false, isEditable, false);
     }
+
+    /** Shows or hides the node's name above the strip. */
+    void setNodeNameVisible (bool shouldBeVisible)
+    {
+        nodeName.setVisible (shouldBeVisible);
+        resized();
+    }
+
+    /** Returns true if the node's name is shown above the strip. */
+    bool isNodeNameVisible() const { return nodeName.isVisible(); }
 
     inline void setNode (const Node& newNode)
     {
