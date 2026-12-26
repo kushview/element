@@ -62,6 +62,7 @@ public:
     void prepareToPlay (double sampleRate, int maximumExpectedSamplesPerBlock) override
     {
         setPlayConfigDetails (4, 2, sampleRate, maximumExpectedSamplesPerBlock);
+        setLevels (*wetLevel, *dryLevel);
         const double smoothTime = 0.01;
         dryGain.reset (sampleRate, smoothTime);
         wetGain1.reset (sampleRate, smoothTime);
