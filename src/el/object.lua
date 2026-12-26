@@ -134,6 +134,10 @@ local function instantiate (T, ...)
     then
         local obj = newuserdata()
         proxy = UserDataProxy (T, U, obj)
+        -- Always attach the proxy to its userdata, even if T doesn't call the base init.
+        if T ~= U and type (U['init']) == 'function' then
+            U.init (proxy)
+        end
     else
         proxy = TableProxy (T, {})
     end
