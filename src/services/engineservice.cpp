@@ -131,6 +131,8 @@ struct RootGraphHolder
             root->setRenderMode (mode);
             root->setMidiChannels (channels);
             root->setMidiProgram (program);
+            root->setVelocityCurveMode ((VelocityCurve::Mode) (int) model.getProperty (
+                tags::velocityCurveMode, (int) VelocityCurve::Linear));
 
             if (engine->addGraph (root))
             {
