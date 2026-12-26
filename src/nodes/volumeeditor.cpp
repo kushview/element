@@ -1,6 +1,7 @@
 // Copyright 2023 Kushview, LLC <info@kushview.net>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "ui/block.hpp"
 #include "ui/nodechannelstrip.hpp"
 #include "ui/guicommon.hpp"
 #include "nodes/volume.hpp"
@@ -82,8 +83,7 @@ VolumeNodeEditor::VolumeNodeEditor (const Node& node, GuiService& gui)
     strip.reset (new ChannelStrip (gui));
     addAndMakeVisible (strip.get());
     strip->setComboBoxesVisible (false, false);
-
-    setSize (128, 262);
+    updateSize();
 
     strip->setNode (node);
     strip->updateParameter();
@@ -97,6 +97,19 @@ VolumeNodeEditor::~VolumeNodeEditor()
 void VolumeNodeEditor::paint (Graphics& g)
 {
     g.fillAll (Colours::black);
+}
+
+void VolumeNodeEditor::parentHierarchyChanged()
+{
+    // A block already shows the node's name. Plugin windows this narrow don't.
+    strip->setNodeNameVisible (findParentComponentOfClass<BlockComponent>() == nullptr);
+    updateSize();
+}
+
+void VolumeNodeEditor::updateSize()
+{
+    constexpr int stripHeight = 198;
+    setSize (128, stripHeight + (strip->isNodeNameVisible() ? NodeChannelStripComponent::nodeNameHeight : 0));
 }
 
 void VolumeNodeEditor::resized()
