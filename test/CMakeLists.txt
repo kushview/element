@@ -115,5 +115,6 @@ add_test(NAME "TaskManagerTests" COMMAND test_element --run_test=TaskManagerTest
 add_test(NAME "TransportTests" COMMAND test_element --run_test=TransportTests)
 add_test(NAME "SessionTests" COMMAND test_element --run_test=SessionTests)
 add_test(NAME "ToggleGridTest" COMMAND test_element --run_test=ToggleGridTest)
+add_test(NAME "VolumeProcessorTests" COMMAND test_element --run_test=VolumeProcessorTests)
 add_test(NAME "UpdateTests" COMMAND test_element --run_test=UpdateTests)
 add_test(NAME "VelocityCurveTest" COMMAND test_element --run_test=VelocityCurveTest)
