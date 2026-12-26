@@ -424,16 +424,8 @@ bool PluginEditor::keyPressed (const KeyPress& key)
 {
     auto* app = processor.getServices();
     auto& cmd (app->find<UI>()->commands());
-
-    for (int i = 0; i < cmd.getNumCommands(); ++i)
-    {
-        const auto* info = cmd.getCommandForIndex (i);
-        for (const auto& k : info->defaultKeypresses)
-            if (k == key)
-                return cmd.invokeDirectly (info->commandID, true);
-    }
-
-    return false;
+    const auto command = cmd.getKeyMappings()->findCommandForKeyPress (key);
+    return command != 0 && cmd.invokeDirectly (command, true);
 }
 
 //==============================================================================
