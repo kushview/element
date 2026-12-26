@@ -1028,4 +1028,69 @@ BOOST_AUTO_TEST_CASE (IONodeMinimumAudioPortCount)
     BOOST_REQUIRE_EQUAL (audioOut->getNumPorts(), 2);
 }
 
+BOOST_AUTO_TEST_CASE (InputGainStaysInItsNode)
+{
+    // The input gain of a node must not change what other nodes receive from the same source
+
+    for (int quiet = 0; quiet < 2; ++quiet) {
+        PreparedGraph fix;
+        GraphNode& graph = fix.graph;
+
+        auto* gen = new AudioGeneratorNode (1, AudioGeneratorNode::DC, 0.5f);
+        AudioCaptureNode* captures[] = { new AudioCaptureNode (1), new AudioCaptureNode (1) };
+        graph.addNode (gen);
+        for (auto* capture : captures) {
+            graph.addNode (capture);
+            BOOST_REQUIRE (graph.connectChannels (PortType::Audio, gen->nodeId, 0, capture->nodeId, 0));
+        }
+
+        captures[quiet]->setInputGain (0.1f);
+        captures[quiet]->updateGain();
+        graph.rebuild();
+
+        AudioSampleBuffer audio (2, 512);
+        MidiBuffer midi;
+        RenderContext rc (audio, audio, midi, 512);
+        graph.render (rc);
+
+        BOOST_CHECK_CLOSE (captures[quiet]->getPeakLevel (0), 0.05f, 0.1f);
+        BOOST_CHECK_CLOSE (captures[1 - quiet]->getPeakLevel (0), 0.5f, 0.1f);
+    }
+}
+
+BOOST_AUTO_TEST_CASE (DelayCompensationStaysInItsNode)
+{
+    // Delaying an input to line it up with a slower one must not delay other nodes
+
+    struct SlowNode : public AudioGeneratorNode {
+        SlowNode() : AudioGeneratorNode (1, AudioGeneratorNode::DC, 0.5f) { setLatencySamples (512); }
+    };
+
+    PreparedGraph fix;
+    GraphNode& graph = fix.graph;
+
+    auto* gen = new AudioGeneratorNode (1, AudioGeneratorNode::DC, 0.5f);
+    auto* slow = new SlowNode();
+    auto* both = new AudioCaptureNode (2);
+    auto* direct = new AudioCaptureNode (1);
+    graph.addNode (gen);
+    graph.addNode (slow);
+    graph.addNode (both);
+    graph.addNode (direct);
+
+    BOOST_REQUIRE (graph.connectChannels (PortType::Audio, gen->nodeId, 0, both->nodeId, 0));
+    BOOST_REQUIRE (graph.connectChannels (PortType::Audio, slow->nodeId, 0, both->nodeId, 1));
+    BOOST_REQUIRE (graph.connectChannels (PortType::Audio, gen->nodeId, 0, direct->nodeId, 0));
+    graph.rebuild();
+
+    AudioSampleBuffer audio (2, 512);
+    MidiBuffer midi;
+    RenderContext rc (audio, audio, midi, 512);
+    graph.render (rc);
+
+    BOOST_CHECK_EQUAL (both->getPeakLevel (0), 0.0f);
+    BOOST_CHECK_EQUAL (both->getPeakLevel (1), 0.5f);
+    BOOST_CHECK_EQUAL (direct->getPeakLevel (0), 0.5f);
+}
+
 BOOST_AUTO_TEST_SUITE_END()

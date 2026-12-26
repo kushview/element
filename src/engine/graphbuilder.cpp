@@ -664,7 +664,7 @@ void GraphBuilder::createRenderingOpsForNode (Processor* const node,
                     src->getParameter ((int) srcPort),
                     node->getParameter ((int) port)));
             }
-            else if (bufNeededLater && (inputChan < (int) numOuts || portType == PortType::Midi))
+            else if (bufNeededLater)
             {
                 // can't mess up this channel because it's needed later by another node, so we
                 // need to use a copy of it..
