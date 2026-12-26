@@ -125,7 +125,7 @@ int luaopen_el_Slider (lua_State* L)
                 return static_cast<int> (self.getSliderStyle()); 
             }, 
             [] (Slider& self, int style) -> void {
-                if (! isPositiveAndBelow (style, Slider::ThreeValueVertical))
+                if (! isPositiveAndNotGreaterThan (style, Slider::ThreeValueVertical))
                     style = Slider::LinearHorizontal;
                 self.setSliderStyle (static_cast<Slider::SliderStyle> (style)); 
             }
