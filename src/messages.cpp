@@ -6,6 +6,7 @@
 #include <element/plugins.hpp>
 #include <element/signals.hpp>
 
+#include "engine/graphnode.hpp"
 #include "messages.hpp"
 
 using namespace juce;
@@ -67,6 +68,9 @@ public:
         : app (a), targetGraph (node.getParentGraph()), nodeUuid (node.getUuid())
     {
         node.getArcs (arcs);
+        if (const auto* graph = targetGraph.getObject())
+            if (node.isAudioIONode())
+                numGraphChannels = graph->getNumPorts (PortType::Audio, node.isAudioInputNode());
         Node mutableNode (node);
         mutableNode.savePluginState();
         node.getRelativePosition (x, y);
@@ -88,6 +92,7 @@ public:
 
         const Node newNode (nodeData, false);
         auto createdNode (ec.addNode (newNode, targetGraph, builder));
+        restoreGraphChannels (createdNode);
         createdNode.setRelativePosition (x, y); // TODO: GraphManager should handle this
 
         for (const auto* arc : arcs)
@@ -105,6 +110,18 @@ private:
     juce::OwnedArray<Arc> arcs;
     double x = 0.5;
     double y = 0.5;
+
+    int numGraphChannels = 0;
+
+    /** Removing an audio IO node clears the matching ports of its graph, and adding it
+        back only gives the graph the default number of channels. */
+    void restoreGraphChannels (const Node& node)
+    {
+        if (numGraphChannels > 0)
+            if (auto* graph = dynamic_cast<GraphNode*> (targetGraph.getObject()))
+                graph->setNumPorts (PortType::Audio, numGraphChannels, node.isAudioInputNode(), false);
+    }
+
     bool isDataValid() const
     {
         return targetGraph.isGraph() && ! nodeUuid.isNull() && nodeData.isValid();
