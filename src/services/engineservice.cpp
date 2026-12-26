@@ -609,6 +609,7 @@ Node EngineService::addNode (const Node& node, const Node& target, const Connect
         if (ref.isValid())
         {
             builder.addConnections (*controller, nodeId);
+            sigNodeRestored (ref);
             return ref;
         }
     }
