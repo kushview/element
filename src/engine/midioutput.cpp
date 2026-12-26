@@ -65,18 +65,40 @@ MIDITimeStamp ElementMidiOutput::futureTimestamp (uint64_t nanosFromNow) const
 juce::Result ElementMidiOutput::sendBlockOfMessages (const juce::MidiBuffer& midi, double delayMs, double sampleRate) const
 {
     constexpr size_t BUFFER_SIZE_FOR_PACKET_LIST = 1024;
+    constexpr int MAX_BYTES_PER_PACKET = 512;
     uint8_t buffer[BUFFER_SIZE_FOR_PACKET_LIST];
     auto* packetList = reinterpret_cast<MIDIPacketList*> (buffer);
     MIDIPacket* packet = MIDIPacketListInit (packetList);
+    OSStatus status = noErr;
+
+    const auto flush = [&] {
+        const auto result = MIDISend (port, destination, packetList);
+        if (status == noErr)
+            status = result;
+        packet = MIDIPacketListInit (packetList);
+    };
 
     for (juce::MidiMessageMetadata message : midi)
     {
         const double nanoSeconds = message.samplePosition / sampleRate * 1'000'000'000.0 + delayMs * 1'000'000.0;
         const auto ticks = futureTimestamp (static_cast<uint64_t> (std::round (nanoSeconds)));
-        packet = MIDIPacketListAdd (packetList, BUFFER_SIZE_FOR_PACKET_LIST, packet, ticks, message.numBytes, message.data);
+
+        // Only SysEx can be longer than a packet, and may be split between several.
+        for (int offset = 0; offset < message.numBytes; offset += MAX_BYTES_PER_PACKET)
+        {
+            const auto* data = message.data + offset;
+            const auto numBytes = static_cast<ByteCount> (juce::jmin (MAX_BYTES_PER_PACKET, message.numBytes - offset));
+            packet = MIDIPacketListAdd (packetList, BUFFER_SIZE_FOR_PACKET_LIST, packet, ticks, numBytes, data);
+            if (packet == nullptr)
+            {
+                flush();
+                packet = MIDIPacketListAdd (packetList, BUFFER_SIZE_FOR_PACKET_LIST, packet, ticks, numBytes, data);
+            }
+        }
     }
 
-    OSStatus status = MIDISend (port, destination, packetList);
+    flush();
+
     if (status != noErr)
         return juce::Result::fail ("MIDISend failed with OSStatus " + juce::String (status));
     return juce::Result::ok();
