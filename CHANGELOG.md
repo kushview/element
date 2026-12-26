@@ -27,7 +27,6 @@
 - Lua: `el.command` works again through `Context:commands()`; the unused `scripts/commands.lua` and dead scripting-engine members were removed.
 
 ### Fixed
-- Wet/Dry node: silent until one of its levels was changed (#1236).
 - Freeze on Windows when an ASIO audio interface is disconnected. Reconnection is now driven by system hardware notifications instead of repeatedly probing the driver.
 - Blocks embedded in the graph return to their embedded state when the plugin window is closed.
 - MIDI Monitor note names displayed two octaves too high.
