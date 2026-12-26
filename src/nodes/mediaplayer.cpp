@@ -267,7 +267,8 @@ void MediaPlayerProcessor::getStateInformation (juce::MemoryBlock& destData)
     ValueTree state (tags::state);
     state.setProperty ("audioFile", audioFile.getFullPathName(), nullptr)
         .setProperty ("playing", (bool) *playing, nullptr)
-        .setProperty ("slave", (bool) *slave, nullptr);
+        .setProperty ("slave", (bool) *slave, nullptr)
+        .setProperty ("volume", (float) *volume, nullptr);
     MemoryOutputStream stream (destData, false);
     state.writeToStream (stream);
 }
@@ -281,6 +282,7 @@ void MediaPlayerProcessor::setStateInformation (const void* data, int sizeInByte
             openFile (File (state["audioFile"].toString()));
         *playing = (bool) state.getProperty ("playing", false);
         *slave = (bool) state.getProperty ("slave", false);
+        *volume = (float) state.getProperty ("volume", (float) *volume);
     }
 }
 

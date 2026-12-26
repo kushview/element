@@ -30,6 +30,7 @@
 - Freeze on Windows when an ASIO audio interface is disconnected. Reconnection is now driven by system hardware notifications instead of repeatedly probing the driver.
 - Blocks embedded in the graph return to their embedded state when the plugin window is closed.
 - MIDI Monitor note names displayed two octaves too high.
+- Audio File Player and Media Player: the volume was not saved with the session (#1237).
 - MIDI Monitor logged Start/Stop/Continue messages twice.
 - CLAP: plugin UIs displaying incorrectly on Linux.
 - Windows: the file watcher spun at 100% CPU and could prevent a clean shutdown when unhandled file change notifications were delivered (e.g. by OneDrive).
