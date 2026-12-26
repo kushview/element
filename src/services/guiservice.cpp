@@ -547,8 +547,17 @@ void GuiService::closeAllPluginWindows (const bool visible)
 
 void GuiService::closePluginWindowsFor (const Node& node, const bool visible)
 {
-    if (! node.isGraph() && windowManager)
+    if (! windowManager)
+        return;
+
+    if (! node.isGraph())
+    {
         windowManager->closeOpenPluginWindowsFor (node, visible);
+        return;
+    }
+
+    for (int i = 0; i < node.getNumNodes(); ++i)
+        closePluginWindowsFor (node.getNode (i), visible);
 }
 
 void GuiService::runDialog (Component* c, const String& title)
