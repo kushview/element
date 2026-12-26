@@ -75,7 +75,7 @@ static int audio_clear (lua_State* L)
         }
 
         case 3: {
-            buf->clear (static_cast<int> (lua_tointeger (L, 2)),
+            buf->clear (static_cast<int> (lua_tointeger (L, 2) - 1),
                         static_cast<int> (lua_tointeger (L, 3)));
             break;
         }
@@ -151,7 +151,7 @@ static int audio_applygain (lua_State* L)
         case 4: {
             buf->applyGain (static_cast<int> (lua_tointeger (L, 2) - 1),
                             static_cast<int> (lua_tointeger (L, 3)),
-                            static_cast<SampleType> (lua_tonumber (L, 3)));
+                            static_cast<SampleType> (lua_tonumber (L, 4)));
             break;
         }
 
