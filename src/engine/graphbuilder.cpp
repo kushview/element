@@ -211,6 +211,8 @@ public:
           totalChans (jmax (1, totalChans_)),
           numAudioIns (node_->getNumPorts (PortType::Audio, true)),
           numAudioOuts (node_->getNumPorts (PortType::Audio, false)),
+          numMidiIns (node_->getNumPorts (PortType::Midi, true)),
+          numMidiOuts (node_->getNumPorts (PortType::Midi, false)),
           midiBufferToUse (midiBufferToUse_)
     {
         channels.calloc ((size_t) totalChans);
@@ -240,6 +242,11 @@ public:
         AudioSampleBuffer buffer (channels, totalChans, numSamples);
         RenderContext rc (buffer.getArrayOfWritePointers(), totalChans, dummyCV.getArrayOfWritePointers(), 0, sharedMidiBuffers, midiChannelsToUse, numSamples);
         MidiPipe& midiPipe (rc.midi);
+
+        // Outputs without an input share a buffer that may hold events of other nodes.
+        if (! node->isEnabled() || node->isSuspended())
+            for (int i = numMidiIns; i < numMidiOuts; ++i)
+                midiPipe.getWriteBuffer (i)->clear();
 
         if (! node->isEnabled())
         {
@@ -459,6 +466,7 @@ private:
     Array<int> midiChannelsToUse;
     HeapBlock<float*> channels;
     int totalChans, numAudioIns, numAudioOuts;
+    const int numMidiIns, numMidiOuts;
     int midiBufferToUse;
     bool lastMute = false;
     MidiTranspose transpose;
