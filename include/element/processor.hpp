@@ -302,9 +302,16 @@ public:
     inline juce::Range<int> getKeyRange() const { return juce::Range<int> { keyRangeLow.get(), keyRangeHigh.get() }; }
 
     //=========================================================================
+    /** The furthest a node can transpose incoming notes, in semitones up or down. */
+    static constexpr int maxTransposeOffset = 60;
+
+    /** Sets how far incoming notes are transposed.
+
+        @param value  the offset in semitones, within +/- maxTransposeOffset
+    */
     inline void setTransposeOffset (const int value)
     {
-        jassert (value >= -24 && value <= 24);
+        jassert (value >= -maxTransposeOffset && value <= maxTransposeOffset);
         transposeOffset.set (value);
     }
 

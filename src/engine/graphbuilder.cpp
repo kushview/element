@@ -315,8 +315,8 @@ public:
                             continue;
                         }
 
-                        transpose.process (msg);
-                        tempMidi.addEvent (msg, m.samplePosition);
+                        if (transpose.process (msg))
+                            tempMidi.addEvent (msg, m.samplePosition);
                     }
 
                     midi.swapWith (tempMidi);
