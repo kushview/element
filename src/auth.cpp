@@ -254,6 +254,7 @@ TokenResponse refreshAccessToken (const String& refreshToken)
 
     if (statusCode < 200 || statusCode >= 300)
     {
+        response.rejected = statusCode == 400 || statusCode == 401 || statusCode == 403;
         response.error = String ("Auth token refresh failed: HTTP ")
                          + String (statusCode)
                          + (payload.isNotEmpty() ? " " + payload : String());
@@ -375,6 +376,34 @@ bool isAppcastUrlExpired (const String& cachedUrl)
     return expStr.getLargeIntValue() < (int64) (Time::currentTimeMillis() / 1000);
 }
 
+void applyRefreshResponse (element::Settings& settings, const TokenResponse& response)
+{
+    if (response.success)
+    {
+        persistTokens (settings, response);
+        AUTH_LOG ("Auth: startup token refresh succeeded");
+        return;
+    }
+
+    AUTH_LOG ("Auth: startup refresh failed: " + response.error);
+
+    // Stay signed in if the server could not be reached or had a problem.
+    if (! response.rejected)
+        return;
+
+    // Clear stale credentials so the UI reflects signed-out state.
+    settings.setUpdateKey ({});
+    settings.setUpdateKeyUser ({});
+    settings.setUpdateKeyType ("element-v1");
+    settings.setAuthPreviewUpdates (false);
+    settings.setAuthAppcastUrl ({});
+    if (auto* props = settings.getUserSettings())
+    {
+        props->setValue (refreshTokenKey, String());
+        props->save();
+    }
+}
+
 void maybeRefreshOnStartup (element::Settings& settings)
 {
     const auto storedRefreshToken = [&]() -> String {
@@ -390,27 +419,7 @@ void maybeRefreshOnStartup (element::Settings& settings)
     }
 
     AUTH_LOG ("Auth: attempting token refresh on startup");
-    const auto response = refreshAccessToken (storedRefreshToken);
-
-    if (! response.success)
-    {
-        AUTH_LOG ("Auth: startup refresh failed: " + response.error);
-        // Clear stale credentials so the UI reflects signed-out state.
-        settings.setUpdateKey ({});
-        settings.setUpdateKeyUser ({});
-        settings.setUpdateKeyType ("element-v1");
-        settings.setAuthPreviewUpdates (false);
-        settings.setAuthAppcastUrl ({});
-        if (auto* props = settings.getUserSettings())
-        {
-            props->setValue (refreshTokenKey, String());
-            props->save();
-        }
-        return;
-    }
-
-    persistTokens (settings, response);
-    AUTH_LOG ("Auth: startup token refresh succeeded");
+    applyRefreshResponse (settings, refreshAccessToken (storedRefreshToken));
 }
 
 void handleCallback (const String& urlString, element::Settings& settings)

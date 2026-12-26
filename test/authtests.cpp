@@ -3,6 +3,8 @@
 
 #include <boost/test/unit_test.hpp>
 
+#include <element/settings.hpp>
+
 #include "auth.hpp"
 
 using namespace juce;
@@ -75,6 +77,26 @@ BOOST_AUTO_TEST_CASE (code_verifier_meets_rfc_length_and_charset)
                         || (c >= '0' && c <= '9')
                         || c == '-' || c == '.' || c == '_' || c == '~';
         BOOST_REQUIRE (ok);
+    }
+}
+
+BOOST_AUTO_TEST_CASE (failed_refresh_signs_out_only_if_rejected)
+{
+    for (const bool rejected : { false, true })
+    {
+        element::Settings settings;
+        settings.getUserSettings()->setValue (auth::refreshTokenKey, "token");
+        settings.setUpdateKeyUser ("user");
+
+        auth::TokenResponse response;
+        response.error = "failed";
+        response.rejected = rejected;
+        auth::applyRefreshResponse (settings, response);
+
+        const String token = rejected ? "" : "token";
+        const String user = rejected ? "" : "user";
+        BOOST_CHECK_EQUAL (settings.getUserSettings()->getValue (auth::refreshTokenKey), token);
+        BOOST_CHECK_EQUAL (settings.getUpdateKeyUser(), user);
     }
 }
 
