@@ -631,11 +631,10 @@ void DSPScript::save (MemoryBlock& out)
             if (result.valid())
             {
                 sol::object data = result;
-                if (data.is<const char*>())
+                if (data.is<std::string>())
                 {
-                    block.reset();
-                    MemoryOutputStream mo (block, false);
-                    mo.write (data.as<const char*>(), strlen (data.as<const char*>()));
+                    const auto text = data.as<std::string>();
+                    state.setProperty ("data", MemoryBlock (text.data(), text.size()), nullptr);
                 }
             }
         } catch (const std::exception& e)
