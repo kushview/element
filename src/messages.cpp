@@ -1,6 +1,8 @@
 // Copyright 2023 Kushview, LLC <info@kushview.net>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <vector>
+
 #include <element/context.hpp>
 #include <element/engine.hpp>
 #include <element/plugins.hpp>
@@ -60,6 +62,47 @@ private:
     }
 };
 
+/** A connection that can be found again if the ports of its nodes change. */
+class SavedArc
+{
+public:
+    SavedArc (const Node& graph, const Arc& a)
+        : arc (a), source (graph, a.sourceNode, a.sourcePort), dest (graph, a.destNode, a.destPort) {}
+
+    /** Returns the connection between the same channels, with their current ports. */
+    Arc find (const Node& graph) const
+    {
+        return { arc.sourceNode, source.find (graph, arc.sourceNode, arc.sourcePort), arc.destNode, dest.find (graph, arc.destNode, arc.destPort) };
+    }
+
+private:
+    struct Channel
+    {
+        PortType type { PortType::Unknown };
+        int channel = -1;
+        bool input = false;
+
+        Channel (const Node& graph, uint32 nodeId, uint32 port)
+        {
+            const ProcessorPtr object = graph.getNodeById (nodeId).getObject();
+            if (object == nullptr || port >= object->getNumPorts())
+                return;
+            type = object->getPortType (port);
+            channel = object->getChannelPort (port);
+            input = object->isPortInput (port);
+        }
+
+        uint32 find (const Node& graph, uint32 nodeId, uint32 port) const
+        {
+            const ProcessorPtr object = graph.getNodeById (nodeId).getObject();
+            return object != nullptr && channel >= 0 ? object->getPortForChannel (type, channel, input) : port;
+        }
+    };
+
+    const Arc arc;
+    const Channel source, dest;
+};
+
 class RemoveNodeAction : public juce::UndoableAction
 {
 public:
@@ -69,6 +112,8 @@ public:
         node.getArcs (arcs);
         Node mutableNode (node);
         mutableNode.savePluginState();
+        for (const auto* arc : arcs)
+            savedArcs.push_back ({ targetGraph, *arc });
         node.getRelativePosition (x, y);
         nodeData = node.data().createCopy();
         Node::sanitizeRuntimeProperties (nodeData);
@@ -90,13 +135,17 @@ public:
         auto createdNode (ec.addNode (newNode, targetGraph, builder));
         createdNode.setRelativePosition (x, y); // TODO: GraphManager should handle this
 
-        for (const auto* arc : arcs)
-            ec.addConnection (arc->sourceNode, arc->sourcePort, arc->destNode, arc->destPort, targetGraph);
+        for (const auto& saved : savedArcs)
+        {
+            const auto arc = saved.find (targetGraph);
+            ec.addConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort, targetGraph);
+        }
 
         return handled;
     }
 
 private:
+    std::vector<SavedArc> savedArcs;
     Services& app;
     juce::ValueTree nodeData;
     const Node targetGraph;
@@ -115,13 +164,14 @@ class AddConnectionAction : public juce::UndoableAction
 {
 public:
     AddConnectionAction (Services& a, const Node& targetGraph, const uint32 sn, const uint32 sp, const uint32 dn, const uint32 dp)
-        : app (a), graph (targetGraph), arc (sn, sp, dn, dp)
+        : app (a), graph (targetGraph), arc (sn, sp, dn, dp), savedArc (targetGraph, arc)
     {
     }
 
     bool perform() override
     {
         auto& ec = *app.find<EngineService>();
+        arc = savedArc.find (graph);
         if (! graph.isValid())
             ec.addConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort);
         else
@@ -132,6 +182,7 @@ public:
     bool undo() override
     {
         auto& ec = *app.find<EngineService>();
+        arc = savedArc.find (graph);
         if (! graph.isValid())
             ec.removeConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort);
         else
@@ -142,20 +193,22 @@ public:
 private:
     Services& app;
     const Node graph;
-    const Arc arc;
+    Arc arc;
+    const SavedArc savedArc;
 };
 
 class RemoveConnectionAction : public juce::UndoableAction
 {
 public:
     RemoveConnectionAction (Services& a, const Node& targetGraph, const uint32 sn, const uint32 sp, const uint32 dn, const uint32 dp)
-        : app (a), graph (targetGraph), arc (sn, sp, dn, dp)
+        : app (a), graph (targetGraph), arc (sn, sp, dn, dp), savedArc (targetGraph, arc)
     {
     }
 
     bool perform() override
     {
         auto& ec = *app.find<EngineService>();
+        arc = savedArc.find (graph);
         if (! graph.isValid())
             ec.removeConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort);
         else
@@ -166,6 +219,7 @@ public:
     bool undo() override
     {
         auto& ec = *app.find<EngineService>();
+        arc = savedArc.find (graph);
         if (! graph.isValid())
             ec.addConnection (arc.sourceNode, arc.sourcePort, arc.destNode, arc.destPort);
         else
@@ -176,7 +230,8 @@ public:
 private:
     Services& app;
     const Node graph;
-    const Arc arc;
+    Arc arc;
+    const SavedArc savedArc;
 };
 
 //=============================================================================
