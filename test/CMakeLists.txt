@@ -89,6 +89,7 @@ add_test(NAME "MidiProgramTests" COMMAND test_element --run_test=MidiProgramTest
 add_test(NAME "MidiScriptTests" COMMAND test_element --run_test=MidiScriptTests)
 if (APPLE)
     add_test(NAME "MidiOutputTests" COMMAND test_element --run_test=MidiOutputTests)
+add_test(NAME "DuplicatedGraphTests" COMMAND test_element --run_test=DuplicatedGraphTests)
 endif()
 add_test(NAME "NodeFactoryTests" COMMAND test_element --run_test=NodeFactoryTests)
 add_test(NAME "NodeObjectTests" COMMAND test_element --run_test=NodeObjectTests)
