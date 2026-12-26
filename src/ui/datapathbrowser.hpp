@@ -151,7 +151,7 @@ private:
         if (! AlertWindow::showOkCancelBox (AlertWindow::QuestionIcon, "Delete file", message))
             return;
 
-        if (! file.deleteFile())
+        if (! file.moveToTrash())
         {
             AlertWindow::showMessageBoxAsync (AlertWindow::WarningIcon, "Delete file", "Could not delete");
         }
