@@ -598,7 +598,8 @@ void Processor::MidiProgramLoader::handleAsyncUpdate()
     }
     else
     {
-        if (auto* const program = node.getMidiProgram (requestedProgram))
+        auto* const program = node.getMidiProgram (requestedProgram);
+        if (program != nullptr && program->state.getSize() > 0)
         {
             node.setState (program->state.getData(),
                            static_cast<int> (program->state.getSize()));
