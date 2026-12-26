@@ -23,8 +23,7 @@ public:
         if (attackMs != newAttackMs)
         {
             attackMs = newAttackMs;
-            a1_a = expf (-1.0f / (fs * attackMs / 1000.0f));
-            b0_a = 1.0f - a1_a;
+            updateAttack();
         }
     }
 
@@ -33,8 +32,7 @@ public:
         if (releaseMs != newReleaseMs)
         {
             releaseMs = newReleaseMs;
-            a1_r = expf (-1.0f / (fs * releaseMs / 1000.0f));
-            b0_r = 1.0f - a1_r;
+            updateRelease();
         }
     }
 
@@ -44,8 +42,8 @@ public:
         fs = sampleRate;
         levelEstimate = 0.0f;
 
-        setAttackMs (attackMs);
-        setReleaseMs (releaseMs);
+        updateAttack();
+        updateRelease();
     }
 
     /* Process a single sample */
@@ -63,6 +61,18 @@ public:
     float getLevelEstimate() { return levelEstimate; }
 
 private:
+    void updateAttack()
+    {
+        a1_a = expf (-1.0f / (fs * attackMs / 1000.0f));
+        b0_a = 1.0f - a1_a;
+    }
+
+    void updateRelease()
+    {
+        a1_r = expf (-1.0f / (fs * releaseMs / 1000.0f));
+        b0_r = 1.0f - a1_r;
+    }
+
     // Attack coefs
     float attackMs = 1.0f;
     float a1_a = 0.0f;
