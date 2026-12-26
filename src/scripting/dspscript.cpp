@@ -116,14 +116,14 @@ struct DSPScriptPosition
     static int _seconds (lua_State* L)
     {
         auto self = *(DSPScriptPosition**) lua_touserdata (L, 1);
-        lua_pushinteger (L, self->seconds);
+        lua_pushnumber (L, self->seconds);
         return 1;
     }
 
     static int _bpm (lua_State* L)
     {
         auto self = *(DSPScriptPosition**) lua_touserdata (L, 1);
-        lua_pushinteger (L, self->bpm);
+        lua_pushnumber (L, self->bpm);
         return 1;
     }
 
@@ -151,7 +151,7 @@ struct DSPScriptPosition
     static int _beat (lua_State* L)
     {
         auto self = *(DSPScriptPosition**) lua_touserdata (L, 1);
-        lua_pushinteger (L, self->beat);
+        lua_pushnumber (L, self->beat);
         return 1;
     }
 
