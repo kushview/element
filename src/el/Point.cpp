@@ -132,7 +132,7 @@ static int register_el_Point (lua_State* L)
         /// Convert to integer values.
         // @function Point:toInt
         // @treturn int
-        "toInt", &PTF::toInt
+        "toInt", [] (PTF& self) { return self.toInt().toDouble(); }
     );
     // clang-format on
     sol::stack::push (L, element::lua::removeAndClear (M, EL_TYPE_NAME_POINT));

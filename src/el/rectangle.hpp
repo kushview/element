@@ -280,6 +280,8 @@ inline static sol::table
 #endif
     );
 
+    lua.script ("require ('el.Point')");
+
     return element::lua::removeAndClear (M, name);
 }
 // clang-format on
