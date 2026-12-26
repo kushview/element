@@ -13,7 +13,7 @@ StartupGuard::StartupGuard (juce::PropertiesFile& p)
     unclean = props.containsKey (Settings::cleanShutdownKey)
               && ! props.getBoolValue (Settings::cleanShutdownKey);
     props.setValue (Settings::cleanShutdownKey, false);
-    props.save();
+    props.saveIfNeeded();
 }
 
 StartupGuard::~StartupGuard()
@@ -30,7 +30,7 @@ juce::File StartupGuard::pendingSession() const
 void StartupGuard::beginOpening (const juce::File& session)
 {
     props.setValue (Settings::startupPendingSessionKey, session.getFullPathName());
-    props.save();
+    props.saveIfNeeded();
 }
 
 void StartupGuard::scheduleConfirm (int milliseconds)
@@ -44,7 +44,7 @@ void StartupGuard::confirmClean()
     if (! props.containsKey (Settings::startupPendingSessionKey))
         return;
     props.removeValue (Settings::startupPendingSessionKey);
-    props.save();
+    props.saveIfNeeded();
 }
 
 void StartupGuard::markCleanShutdown()

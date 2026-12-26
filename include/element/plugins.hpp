@@ -20,6 +20,7 @@ class NodeFactory;
 class NodeProvider;
 class PluginScannerCoordinator;
 class PluginScanner;
+class Settings;
 
 class PluginManager : public juce::ChangeBroadcaster {
 public:
@@ -97,11 +98,11 @@ public:
     void scanInternalPlugins();
 
     /** Save the known plugins to user settings */
-    void saveUserPlugins (juce::ApplicationProperties&);
+    void saveUserPlugins (Settings&);
 
     /** Restore user plugins. Will also scan internal plugins so they don't get removed
         by accident */
-    void restoreUserPlugins (juce::ApplicationProperties&);
+    void restoreUserPlugins (Settings&);
 
     /** Restore user plugins. Will also scan internal plugins so they don't get removed
         by accident */
