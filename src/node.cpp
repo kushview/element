@@ -941,7 +941,8 @@ void Node::restoreOwnPluginState()
 
 void Node::savePluginState()
 {
-    if (! isValid())
+    // A missing plugin runs as a placeholder, which knows nothing about its settings.
+    if (! isValid() || isMissing())
         return;
 
     ProcessorPtr obj = getObject();
