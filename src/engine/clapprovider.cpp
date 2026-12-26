@@ -1855,7 +1855,12 @@ public:
         gThreadType = ThreadType::AudioThread;
     }
 
-    void renderBypassed (RenderContext&) override {}
+    void renderBypassed (RenderContext& rc) override
+    {
+        // Inputs pass through. Outputs without an input hold old data.
+        for (int c = getNumAudioInputs(); c < rc.audio.getNumChannels(); ++c)
+            rc.audio.clear (c, 0, rc.audio.getNumSamples());
+    }
 
     //==========================================================================
     void refreshPorts() override {}
