@@ -61,6 +61,7 @@ add_test(NAME "AtomicValueTests" COMMAND test_element --run_test=AtomicValueTest
 add_test(NAME "AtomicLockTests" COMMAND test_element --run_test=AtomicLockTests)
 add_test(NAME "AudioRoutingTests" COMMAND test_element --run_test=AudioRoutingTests)
 add_test(NAME "AuthTests" COMMAND test_element --run_test=AuthTests)
+add_test(NAME "BlockComponentTests" COMMAND test_element --run_test=BlockComponentTests)
 add_test(NAME "BytesTest" COMMAND test_element --run_test=BytesTest)
 add_test(NAME "BusesLayoutTests" COMMAND test_element --run_test=BusesLayoutTests)
 add_test(NAME "CrashLogTests" COMMAND test_element --run_test=CrashLogTests)

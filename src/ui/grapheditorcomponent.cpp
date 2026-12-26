@@ -1113,7 +1113,8 @@ void GraphEditorComponent::valueTreeChildAdded (ValueTree& parent, ValueTree& ch
         const Node node (parent, false);
         for (int i = 0; i < getNumChildComponents(); ++i)
             if (auto* const filter = dynamic_cast<BlockComponent*> (getChildComponent (i)))
-                filter->update (false, false);
+                // The new ports can differ even when their count does not.
+                filter->update (false, filter->node == node);
         updateConnectorComponents();
     }
 }
