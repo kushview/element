@@ -245,7 +245,7 @@ public:
 
         if (row < firstWholeIndex && ! dontScroll)
         {
-            setViewPosition (getViewPositionX(), row * rowH);
+            setViewPosition (row * rowH, getViewPositionY());
         }
         else if (row >= lastWholeIndex && ! dontScroll)
         {
@@ -255,13 +255,13 @@ public:
                 && rowsOnScreen < totalRows - 1
                 && ! isMouseClick)
             {
-                setViewPosition (getViewPositionX(),
-                                 jlimit (0, jmax (0, totalRows - rowsOnScreen), row) * rowH);
+                setViewPosition (jlimit (0, jmax (0, totalRows - rowsOnScreen), row) * rowH,
+                                 getViewPositionY());
             }
             else
             {
-                setViewPosition (getViewPositionX(),
-                                 jmax (0, (row + 1) * rowH - getMaximumVisibleHeight()));
+                setViewPosition (jmax (0, (row + 1) * rowH - getMaximumVisibleWidth()),
+                                 getViewPositionY());
             }
         }
 
@@ -273,12 +273,12 @@ public:
     {
         if (row < firstWholeIndex)
         {
-            setViewPosition (getViewPositionX(), row * rowH);
+            setViewPosition (row * rowH, getViewPositionY());
         }
         else if (row >= lastWholeIndex)
         {
-            setViewPosition (getViewPositionX(),
-                             jmax (0, (row + 1) * rowH - getMaximumVisibleHeight()));
+            setViewPosition (jmax (0, (row + 1) * rowH - getMaximumVisibleWidth()),
+                             getViewPositionY());
         }
     }
 
@@ -617,9 +617,9 @@ int HorizontalListBox::getLastRowSelected() const
 //==============================================================================
 int HorizontalListBox::getRowContainingPosition (const int x, const int y) const noexcept
 {
-    if (isPositiveAndBelow (x, getWidth()))
+    if (isPositiveAndBelow (y, getHeight()))
     {
-        const int row = (viewport->getViewPositionY() + y - viewport->getY()) / rowHeight;
+        const int row = (viewport->getViewPositionX() + x - viewport->getX()) / rowHeight;
 
         if (isPositiveAndBelow (row, totalItems))
             return row;
@@ -630,9 +630,9 @@ int HorizontalListBox::getRowContainingPosition (const int x, const int y) const
 
 int HorizontalListBox::getInsertionIndexForPosition (const int x, const int y) const noexcept
 {
-    if (isPositiveAndBelow (x, getWidth()))
+    if (isPositiveAndBelow (y, getHeight()))
     {
-        const int row = (viewport->getViewPositionY() + y + rowHeight / 2 - viewport->getY()) / rowHeight;
+        const int row = (viewport->getViewPositionX() + x + rowHeight / 2 - viewport->getX()) / rowHeight;
         return jlimit (0, totalItems, row);
     }
 
@@ -692,7 +692,7 @@ void HorizontalListBox::scrollToEnsureRowIsOnscreen (const int row)
 //==============================================================================
 bool HorizontalListBox::keyPressed (const KeyPress& key)
 {
-    const int numVisibleRows = viewport->getHeight() / getRowHeight();
+    const int numVisibleRows = viewport->getWidth() / getRowHeight();
 
     const bool multiple = multipleSelection
                           && lastRowSelected >= 0
@@ -811,7 +811,7 @@ void HorizontalListBox::setRowHeight (const int newHeight)
 
 int HorizontalListBox::getNumRowsOnScreen() const noexcept
 {
-    return viewport->getMaximumVisibleHeight() / rowHeight;
+    return viewport->getMaximumVisibleWidth() / rowHeight;
 }
 
 void HorizontalListBox::setMinimumContentWidth (const int newMinimumWidth)
