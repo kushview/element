@@ -34,15 +34,12 @@ struct MidiBufferImpl final
         // garbage collector will free the data
         if (msgref != LUA_REFNIL)
         {
-            msgref = LUA_REFNIL;
             luaL_unref (L, LUA_REGISTRYINDEX, msgref);
+            msgref = LUA_REFNIL;
         }
 
-        if (message != nullptr)
-        {
-            *message = nullptr;
-            message = nullptr;
-        }
+        // The message is deleted when Lua collects its userdata.
+        message = nullptr;
     }
 
     void resetIterator()
