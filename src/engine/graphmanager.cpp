@@ -1,6 +1,8 @@
 // Copyright 2023 Kushview, LLC <info@kushview.net>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <map>
+
 #include <element/context.hpp>
 #include <element/plugins.hpp>
 
@@ -647,6 +649,31 @@ void GraphManager::removeConnection (uint32 sourceNode, uint32 sourcePort, uint3
         processorArcsChanged();
 }
 
+/** Finds where a port saved in a session is now.
+
+    Ports are saved by index, which can change if a new version of a plugin has
+    more or fewer channels or parameters.
+
+    @param savedPorts   The ports the node had when it was saved
+    @param object       The loaded node
+    @param port         The saved port index
+
+    @return the index of the port with the same type and channel, or
+            EL_INVALID_PORT if it's gone and the index is another port now
+*/
+static uint32 findSavedPort (const ValueTree& savedPorts, const Processor& object, uint32 port)
+{
+    const auto data = savedPorts.getChildWithProperty (tags::index, (int) port);
+    if (! data.hasProperty (tags::channel))
+        return port;
+
+    const Port saved (data);
+    const auto newPort = object.getPortForChannel (saved.getType(), data[tags::channel], saved.isInput());
+    if (newPort == EL_INVALID_PORT && port >= object.getNumPorts())
+        return port;
+    return newPort;
+}
+
 void GraphManager::setNodeModel (const Node& node)
 {
     EL_LOAD_TRACE (String ("setNodeModel: ") + node.getName());
@@ -666,12 +693,14 @@ void GraphManager::setNodeModel (const Node& node)
     graph.setProperty (tags::updater, new NodeModelUpdater (*this, graph, &processor), nullptr);
 
     Array<ValueTree> failed;
+    std::map<uint32, ValueTree> savedPorts;
     for (int i = 0; i < nodes.getNumChildren(); ++i)
     {
         Node node (nodes.getChild (i), false);
         const PluginDescription desc (pluginManager.findDescriptionFor (node));
         if (ProcessorPtr obj = createFilter (&desc, 0, 0, node.getNodeId()))
         {
+            savedPorts[node.getNodeId()] = node.getPortsValueTree().createCopy();
             setupNode (node.data(), obj);
             obj->setEnabled (node.isEnabled());
             node.setProperty (tags::enabled, obj->isEnabled());
@@ -708,6 +737,25 @@ void GraphManager::setNodeModel (const Node& node)
         ValueTree arc (arcs.getChild (i));
         const auto sourceNode = (uint32) (int) arc.getProperty (tags::sourceNode);
         const auto destNode = (uint32) (int) arc.getProperty (tags::destNode);
+
+        // The index of a missing connection may be older than the saved ports.
+        if (! arc.getProperty (tags::missing, false))
+        {
+            for (const auto& [nodeTag, portTag] : { std::pair (tags::sourceNode, tags::sourcePort), std::pair (tags::destNode, tags::destPort) })
+            {
+                const auto nodeId = (uint32) (int) arc.getProperty (nodeTag);
+                const auto object = processor.getNodeForId (nodeId);
+                const auto ports = savedPorts.find (nodeId);
+                if (object != nullptr && ports != savedPorts.end())
+                    arc.setProperty (portTag, (int) findSavedPort (ports->second, *object, (uint32) (int) arc.getProperty (portTag)), nullptr);
+            }
+
+            if ((int) arc.getProperty (tags::sourcePort) < 0 || (int) arc.getProperty (tags::destPort) < 0)
+            {
+                failed.add (arc);
+                continue;
+            }
+        }
 
 #if 0
         auto src = processor.getNodeForId (sourceNode);
