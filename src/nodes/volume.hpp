@@ -16,6 +16,12 @@ private:
     float lastGain;
     AudioParameterFloat* volume = nullptr;
 
+    /** Returns the gain for a volume in decibels. The bottom of the fader is silent. */
+    static float volumeToGain (float db)
+    {
+        return db <= -30.f ? 0.f : Decibels::decibelsToGain (db);
+    }
+
 public:
     explicit VolumeProcessor (const double minDb, const double maxDb, const bool _stereo = false)
         : BaseProcessor (BusesProperties()
@@ -29,7 +35,7 @@ public:
                                                               maxDb,
                                                               0.f));
         lastVolume = *volume;
-        gain = Decibels::decibelsToGain (lastVolume);
+        gain = volumeToGain (lastVolume);
         lastGain = gain;
     }
 
@@ -67,7 +73,7 @@ public:
     {
         if (lastVolume != (float) *volume)
         {
-            gain = (float) *volume <= -30.f ? 0.f : Decibels::decibelsToGain ((float) *volume);
+            gain = volumeToGain (*volume);
         }
 
         for (int c = jmin (2, buffer.getNumChannels()); --c >= 0;)
@@ -110,7 +116,7 @@ public:
             if (state.isValid())
             {
                 *volume = lastVolume = (float) state.getProperty (tags::volume, (float) *volume);
-                gain = lastGain = Decibels::decibelsToGain ((float) *volume);
+                gain = lastGain = volumeToGain (*volume);
             }
         }
     }

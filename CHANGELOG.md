@@ -33,6 +33,7 @@
 - MIDI Monitor logged Start/Stop/Continue messages twice.
 - CLAP: plugin UIs displaying incorrectly on Linux.
 - Windows: the file watcher spun at 100% CPU and could prevent a clean shutdown when unhandled file change notifications were delivered (e.g. by OneDrive).
+- Volume node: audio leaked through at -30 dB after reopening a session saved with the fader at the bottom, where it should be silent.
 - A Lua error inside a Script node's `process` function terminated the application with no crash report. Errors now disable that script and are reported instead.
 - Enabled MIDI inputs and the default MIDI output were lost from settings across restarts, breaking external MIDI clock sync (#1181). MIDI settings are now saved when they change, remembered inputs whose device is unplugged are kept, and the plugin scanner and secondary instances no longer rewrite settings.
 - Lua console: the startup prelude failed silently in development builds, and log messages were appended to the console from the logging thread.
