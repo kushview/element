@@ -65,8 +65,9 @@ ScriptNode::ScriptNode() noexcept
             }
             else
             {
-                MessageManagerLock ml;
-                Logger::writeToLog (msg);
+                // Waiting for the message thread here would block the audio, or never
+                // end if that thread is waiting for the script.
+                MessageManager::callAsync ([msg] { Logger::writeToLog (msg); });
             }
         }
     });
@@ -186,6 +187,7 @@ void ScriptNode::prepareToRender (double rate, int block)
         return;
     sampleRate = rate;
     blockSize = block;
+    ScopedLock sl (lock);
     script->prepare (sampleRate, blockSize);
     prepared = true;
 }
@@ -195,6 +197,7 @@ void ScriptNode::releaseResources()
     if (! prepared)
         return;
     prepared = false;
+    ScopedLock sl (lock);
     script->release();
 }
 
@@ -221,7 +224,10 @@ void ScriptNode::setState (const void* data, int size)
                 const var& data = state.getProperty ("data");
                 if (data.isBinaryData())
                     if (auto* block = data.getBinaryData())
+                    {
+                        ScopedLock sl (lock);
                         script->restore (block->getData(), block->getSize());
+                    }
             }
         }
 
@@ -236,7 +242,10 @@ void ScriptNode::getState (MemoryBlock& out)
         .setProperty ("editorCode", edCode.getAllContent(), nullptr);
 
     MemoryBlock block;
-    script->save (block);
+    {
+        ScopedLock sl (lock);
+        script->save (block);
+    }
     if (block.getSize() > 0)
         state.setProperty ("data", block, nullptr);
     block.reset();
